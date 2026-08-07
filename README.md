@@ -134,14 +134,14 @@ npm run deploy:api   # 部署 Worker（含静态托管）
 
 在管理后台 → **AI 配置** 新增 provider：
 
-| 字段       | 说明                                              |
-| ---------- | ------------------------------------------------- |
-| ID         | provider 标识（如 `openai` / `deepseek`）         |
-| Base URL   | ChatCompletion 兼容端点（如 `https://api.openai.com/v1`） |
-| 模型       | 模型名（如 `gpt-4o-mini` / `deepseek-chat`）      |
-| API Key 引用 | Secret 名称（仅存引用，绝不回显明文）           |
-| 难度提示词 | easy / normal / hard 三档策略提示词（版本化）     |
-| 默认       | 设为挑战 AI 的默认 provider                       |
+| 字段         | 说明                                                      |
+| ------------ | --------------------------------------------------------- |
+| ID           | provider 标识（如 `openai` / `deepseek`）                 |
+| Base URL     | ChatCompletion 兼容端点（如 `https://api.openai.com/v1`） |
+| 模型         | 模型名（如 `gpt-4o-mini` / `deepseek-chat`）              |
+| API Key 引用 | Secret 名称（仅存引用，绝不回显明文）                     |
+| 难度提示词   | easy / normal / hard 三档策略提示词（版本化）             |
+| 默认         | 设为挑战 AI 的默认 provider                               |
 
 保存即**热更新**生效（无需重启）；LLM 走子请求 `POST /api/llm/move` 会自动完成合法性校验与降级。
 
@@ -175,13 +175,13 @@ v0/             # 原版参考（只读）
 
 ### 后端接口一览
 
-| 接口 | 说明 |
-| ---- | ---- |
-| `POST /api/llm/move` | 挑战 AI 走子（结构化 JSON + 服务端校验 + 幂等） |
-| `WS /api/ws?room=..` | 在线对战房间（Durable Object） |
-| `POST /api/games` | 对局上报（幂等键 gameId） |
-| `POST /api/telemetry` | 埋点批量上报 |
-| `/api/admin/*` | 管理 API（Bearer 口令鉴权）：ai-config / stats / games / llm-logs / telemetry / export |
+| 接口                  | 说明                                                                                   |
+| --------------------- | -------------------------------------------------------------------------------------- |
+| `POST /api/llm/move`  | 挑战 AI 走子（结构化 JSON + 服务端校验 + 幂等）                                        |
+| `WS /api/ws?room=..`  | 在线对战房间（Durable Object）                                                         |
+| `POST /api/games`     | 对局上报（幂等键 gameId）                                                              |
+| `POST /api/telemetry` | 埋点批量上报                                                                           |
+| `/api/admin/*`        | 管理 API（Bearer 口令鉴权）：ai-config / stats / games / llm-logs / telemetry / export |
 
 ---
 

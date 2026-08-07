@@ -63,7 +63,7 @@ export default function Home() {
             desc: t("modeLocalDesc"),
             icon: Users,
             action: startLocal,
-            accent: "from-orange-400 to-amber-500"
+            accent: "from-orange-400 to-orange-600"
         },
         {
             key: "ai",
@@ -71,7 +71,7 @@ export default function Home() {
             desc: t("modeAiDesc"),
             icon: Bot,
             action: () => setAiSetup(true),
-            accent: "from-amber-400 to-yellow-500"
+            accent: "from-amber-400 to-orange-500"
         },
         {
             key: "online",
@@ -79,7 +79,7 @@ export default function Home() {
             desc: t("modeOnlineDesc"),
             icon: Globe,
             action: startOnline,
-            accent: "from-emerald-400 to-teal-500"
+            accent: "from-sky-400 to-blue-600"
         },
         {
             key: "tutorial",
@@ -87,7 +87,7 @@ export default function Home() {
             desc: t("modeTutorialDesc"),
             icon: GraduationCap,
             action: startTutorial,
-            accent: "from-sky-400 to-indigo-500"
+            accent: "from-violet-400 to-purple-600"
         }
     ];
 
@@ -96,17 +96,18 @@ export default function Home() {
             {/* 背景装饰 */}
             <div className="pointer-events-none absolute inset-0 -z-10">
                 <div className="absolute inset-0 bg-linear-to-b from-background via-background to-muted/40" />
-                <div className="absolute -top-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-amber-500/20 blur-3xl dark:bg-amber-500/10" />
-                <div className="absolute bottom-0 left-10 h-64 w-64 rounded-full bg-orange-400/10 blur-3xl" />
+                <div className="absolute -top-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-orange-500/20 blur-3xl dark:bg-orange-500/10" />
+                <div className="absolute bottom-0 left-10 h-64 w-64 rounded-full bg-sky-400/10 blur-3xl" />
+                <div className="absolute right-10 top-40 h-56 w-56 rounded-full bg-violet-400/10 blur-3xl" />
             </div>
 
-            {/* 顶栏 */}
-            <header className="flex w-full max-w-3xl items-center justify-between">
+            {/* 顶栏（毛玻璃） */}
+            <header className="sticky top-4 z-40 flex w-full max-w-3xl items-center justify-between rounded-full border border-border/60 bg-background/70 px-4 py-2.5 shadow-card backdrop-blur-xl">
                 <div className="flex items-center gap-2">
-                    <div className="flex size-9 items-center justify-center rounded-full bg-linear-to-br from-orange-400 to-amber-600 text-lg font-black text-white shadow-md">
+                    <div className="flex size-9 items-center justify-center rounded-full bg-linear-to-br from-orange-400 to-orange-600 text-lg font-black text-white shadow-md">
                         F
                     </div>
-                    <span className="text-lg font-bold tracking-widest">{t("appTitleSub")}</span>
+                    <span className="text-sm font-semibold tracking-widest text-foreground/80">{t("appTitleSub")}</span>
                 </div>
                 <div className="flex items-center gap-2">
                     <Button
@@ -122,14 +123,14 @@ export default function Home() {
             </header>
 
             {/* Hero */}
-            <div className="mt-14 flex flex-col items-center text-center">
+            <div className="mt-20 flex flex-col items-center text-center">
                 <Badge variant="brand" className="mb-4 gap-1.5 px-3 py-1 text-xs">
                     阴阳 · FLIP
                 </Badge>
-                <h1 className="bg-linear-to-br from-foreground to-foreground/70 bg-clip-text text-5xl font-extrabold tracking-[0.3em] text-transparent sm:text-6xl">
+                <h1 className="bg-linear-to-br from-foreground to-foreground/70 bg-clip-text text-4xl font-bold tracking-tight text-transparent sm:text-5xl">
                     {t("appTitle")}
                 </h1>
-                <p className="mt-3 text-sm text-muted-foreground">{t("appTitleSub")} · 六边形翻转棋对战平台</p>
+                <p className="mt-4 max-w-md text-sm text-muted-foreground">{t("appTitleSub")} · 六边形翻转棋对战平台</p>
             </div>
 
             {/* 模式卡片 */}
@@ -137,13 +138,13 @@ export default function Home() {
                 {modes.map(m => (
                     <Card
                         key={m.key}
-                        className="group cursor-pointer overflow-hidden border-border/60 transition-all duration-200 hover:-translate-y-1 hover:border-amber-500/40 hover:shadow-card-hover"
+                        className="group cursor-pointer overflow-hidden border-border/60 transition-all duration-300 ease-fluid hover:-translate-y-1 hover:border-primary/40 hover:shadow-card-hover"
                         onClick={m.action}
                     >
                         <div className="p-6">
                             <div
                                 className={cn(
-                                    "mb-4 flex size-12 items-center justify-center rounded-xl bg-linear-to-br text-white shadow-md transition-transform group-hover:scale-110",
+                                    "mb-4 flex size-12 items-center justify-center rounded-xl bg-linear-to-br text-white shadow-md transition-transform duration-300 ease-fluid group-hover:scale-110",
                                     m.accent
                                 )}
                             >

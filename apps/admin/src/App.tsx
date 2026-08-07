@@ -41,13 +41,13 @@ export default function App() {
 
     return (
         <div className="flex min-h-screen bg-muted/30">
-            {/* 侧边栏 */}
-            <aside className="sticky top-0 flex h-screen w-56 shrink-0 flex-col border-r bg-card">
-                <div className="flex items-center gap-2 border-b px-4 py-4">
-                    <div className="flex size-8 items-center justify-center rounded-lg bg-linear-to-br from-orange-400 to-amber-600 text-sm font-black text-white shadow">
+            {/* 侧边栏（毛玻璃） */}
+            <aside className="sticky top-0 flex h-screen w-56 shrink-0 flex-col border-r border-border/60 bg-card/70 backdrop-blur-xl">
+                <div className="flex items-center gap-2 border-b border-border/60 px-4 py-4">
+                    <div className="flex size-8 items-center justify-center rounded-lg bg-linear-to-br from-orange-400 to-orange-600 text-sm font-black text-white shadow">
                         F
                     </div>
-                    <span className="font-bold tracking-wide">{t("brand")}</span>
+                    <span className="font-bold tracking-tight">{t("brand")}</span>
                 </div>
 
                 <nav className="flex-1 space-y-1 p-2">

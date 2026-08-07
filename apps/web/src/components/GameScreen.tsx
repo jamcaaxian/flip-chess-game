@@ -78,8 +78,8 @@ export default function GameScreen({
 
     return (
         <div className="flex w-full flex-col items-center gap-4 px-4 py-6">
-            {/* 顶部操作区 */}
-            <div className="flex w-full max-w-xl items-center gap-2">
+            {/* 顶部操作区（毛玻璃） */}
+            <div className="flex w-full max-w-xl items-center gap-2 rounded-2xl border border-border/60 bg-background/60 px-3 py-2 shadow-card backdrop-blur-xl">
                 <Button variant="outline" size="icon" onClick={() => go("home")} aria-label={t("back")}>
                     <ArrowLeft className="size-4" />
                 </Button>
@@ -105,7 +105,7 @@ export default function GameScreen({
             <Dialog open={!!winner} onOpenChange={() => undefined}>
                 <DialogContent showCloseButton={false} className="sm:max-w-sm">
                     <DialogHeader className="items-center text-center">
-                        <div className="mb-2 flex size-14 items-center justify-center rounded-full bg-linear-to-br from-amber-400 to-orange-500 text-white shadow-lg">
+                        <div className="mb-2 flex size-14 items-center justify-center rounded-full bg-linear-to-br from-orange-400 to-orange-600 text-white shadow-lg">
                             <Trophy className="size-7" />
                         </div>
                         <DialogTitle className="text-xl">

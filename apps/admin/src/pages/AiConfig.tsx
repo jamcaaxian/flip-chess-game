@@ -121,7 +121,7 @@ export default function AiConfig() {
 
             <div className="grid gap-3">
                 {configs.map(c => (
-                    <Card key={c.id} className="transition-colors hover:border-amber-500/40">
+                    <Card key={c.id} className="transition-colors hover:border-primary/40">
                         <CardContent className="flex items-center gap-4 p-4">
                             <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center gap-2">

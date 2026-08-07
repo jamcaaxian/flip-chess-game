@@ -25,7 +25,7 @@ function Bar({ label, value, max }: { label: string; value: number; max: number 
             <span className="w-28 shrink-0 truncate text-sm">{label}</span>
             <div className="h-4 flex-1 overflow-hidden rounded bg-muted">
                 <div
-                    className="h-4 rounded bg-linear-to-r from-amber-500 to-orange-500"
+                    className="h-4 rounded bg-linear-to-r from-orange-500 to-orange-600"
                     style={{ width: `${max > 0 ? Math.max(3, (value / max) * 100) : 0}%` }}
                 />
             </div>
@@ -112,7 +112,7 @@ export default function Dashboard() {
                 <Card>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2 text-base">
-                            <Gauge className="size-4 text-amber-500" />
+                            <Gauge className="size-4 text-primary" />
                             {t("byMode")}
                         </CardTitle>
                     </CardHeader>
@@ -125,7 +125,7 @@ export default function Dashboard() {
                 <Card>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2 text-base">
-                            <Gauge className="size-4 text-amber-500" />
+                            <Gauge className="size-4 text-primary" />
                             {t("byWinner")}
                         </CardTitle>
                     </CardHeader>
@@ -141,7 +141,7 @@ export default function Dashboard() {
                 <Card>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2 text-base">
-                            <Gauge className="size-4 text-amber-500" />
+                            <Gauge className="size-4 text-primary" />
                             {t("telemetryTypes")}
                         </CardTitle>
                     </CardHeader>

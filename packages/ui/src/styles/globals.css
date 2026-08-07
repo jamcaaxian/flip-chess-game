@@ -4,83 +4,87 @@
 
 /*
  * FLIP 设计令牌（shadcn/ui 风格，Tailwind v4）
- * 基础：暖石色中性（stone） + 琥珀强调色（amber）——呼应"阴阳"品牌与原有暖色
- * 微圆角 + 高级阴影体系：--radius 0.5rem，卡片/弹窗/按钮各自圆角层次
+ * 配色参考 Cloudflare 官网设计规范：Cloudflare 橙 #F6821F 主色 + 暖中性/深靛蓝暗色
+ * 排版与动效遵循 apple-design 原则：标题负字距、毛玻璃材质、响应即反馈、reduced-motion
  * 两种主题：:root（浅色） / .dark（深色）
  */
 :root {
     color-scheme: light;
-    --background: oklch(0.985 0.004 80);
-    --foreground: oklch(0.21 0.018 60);
-    --card: oklch(0.995 0.004 82);
-    --card-foreground: oklch(0.21 0.018 60);
-    --popover: oklch(0.995 0.004 82);
-    --popover-foreground: oklch(0.21 0.018 60);
-    --primary: oklch(0.25 0.02 60);
-    --primary-foreground: oklch(0.98 0.004 80);
-    --secondary: oklch(0.935 0.01 70);
-    --secondary-foreground: oklch(0.25 0.02 60);
-    --muted: oklch(0.948 0.008 75);
-    --muted-foreground: oklch(0.52 0.02 60);
-    --accent: oklch(0.92 0.025 60);
-    --accent-foreground: oklch(0.3 0.03 55);
+    --background: oklch(0.982 0.005 85);
+    --foreground: oklch(0.22 0.02 65);
+    --card: oklch(0.995 0.003 85);
+    --card-foreground: oklch(0.22 0.02 65);
+    --popover: oklch(0.995 0.003 85);
+    --popover-foreground: oklch(0.22 0.02 65);
+    /* Cloudflare 橙主色 */
+    --primary: oklch(0.67 0.17 50);
+    --primary-foreground: oklch(1 0 0);
+    --brand: oklch(0.6 0.16 50);
+    --secondary: oklch(0.94 0.008 75);
+    --secondary-foreground: oklch(0.3 0.02 60);
+    --muted: oklch(0.948 0.006 80);
+    --muted-foreground: oklch(0.52 0.015 65);
+    --accent: oklch(0.93 0.03 55);
+    --accent-foreground: oklch(0.35 0.05 50);
     --destructive: oklch(0.577 0.245 27.3);
     --destructive-foreground: oklch(0.985 0.005 20);
-    --border: oklch(0.91 0.01 70);
-    --input: oklch(0.89 0.012 70);
-    --ring: oklch(0.7 0.12 55);
+    --border: oklch(0.91 0.01 75);
+    --input: oklch(0.89 0.012 75);
+    --ring: oklch(0.67 0.17 50);
     --radius: 0.5rem;
 
-    /* 棋盘 */
-    --flip-hex: oklch(0.905 0.018 70);
-    --flip-hex-edge: oklch(0.78 0.028 62);
-    --flip-land: oklch(0.82 0.1 55);
-    --flip-black: oklch(0.21 0.018 60);
-    --flip-white: oklch(0.975 0.004 80);
-    --flip-highlight-select: oklch(0.62 0.14 55);
-    --flip-highlight-predict: oklch(0.75 0.12 55 / 0.55);
+    /* 棋盘：浅色（黑子真黑，亮色暖底） */
+    --flip-hex: oklch(0.93 0.012 80);
+    --flip-hex-edge: oklch(0.82 0.02 70);
+    --flip-land: oklch(0.78 0.14 50);
+    --flip-black: oklch(0.16 0.015 60);
+    --flip-white: oklch(0.97 0.005 70);
+    --flip-highlight-select: oklch(0.62 0.15 50);
+    --flip-highlight-predict: oklch(0.7 0.14 50 / 0.55);
     --flip-highlight-move-from: oklch(0.55 0.15 55);
-    --flip-highlight-move-to: oklch(0.65 0.16 150);
+    --flip-highlight-move-to: oklch(0.62 0.15 150);
     --flip-highlight-cursor: oklch(0.55 0.14 250);
-    --flip-piece-stroke-black: oklch(1 0 0);
+    --flip-piece-stroke-black: oklch(0.42 0.02 60);
     --flip-piece-stroke-white: oklch(0.25 0.02 60);
 }
 
 .dark {
     color-scheme: dark;
-    --background: oklch(0.145 0.004 60);
-    --foreground: oklch(0.93 0.008 75);
-    --card: oklch(0.185 0.005 60);
-    --card-foreground: oklch(0.93 0.008 75);
-    --popover: oklch(0.19 0.005 60);
-    --popover-foreground: oklch(0.93 0.008 75);
-    --primary: oklch(0.93 0.008 75);
-    --primary-foreground: oklch(0.22 0.015 60);
-    --secondary: oklch(0.25 0.008 60);
-    --secondary-foreground: oklch(0.93 0.008 75);
-    --muted: oklch(0.25 0.008 60);
-    --muted-foreground: oklch(0.67 0.015 70);
-    --accent: oklch(0.3 0.03 55);
-    --accent-foreground: oklch(0.95 0.02 60);
+    /* 深靛蓝暗色（Cloudflare #1D1D2E 风格） */
+    --background: oklch(0.19 0.02 285);
+    --foreground: oklch(0.95 0.01 80);
+    --card: oklch(0.225 0.02 285);
+    --card-foreground: oklch(0.95 0.01 80);
+    --popover: oklch(0.235 0.02 285);
+    --popover-foreground: oklch(0.95 0.01 80);
+    --primary: oklch(0.67 0.17 50);
+    --primary-foreground: oklch(0.15 0.02 60);
+    --brand: oklch(0.63 0.16 50);
+    --secondary: oklch(0.27 0.018 285);
+    --secondary-foreground: oklch(0.95 0.01 80);
+    --muted: oklch(0.27 0.018 285);
+    --muted-foreground: oklch(0.68 0.015 75);
+    --accent: oklch(0.32 0.06 50);
+    --accent-foreground: oklch(0.95 0.03 55);
     --destructive: oklch(0.704 0.191 22.2);
     --destructive-foreground: oklch(0.98 0.005 20);
     --border: oklch(1 0 0 / 10%);
     --input: oklch(1 0 0 / 14%);
-    --ring: oklch(0.72 0.12 55);
+    --ring: oklch(0.67 0.17 50);
 
-    /* 棋盘（深色：黑方棋子转浅灰以在深底可见） */
-    --flip-hex: oklch(0.255 0.008 60);
-    --flip-hex-edge: oklch(0.36 0.02 58);
-    --flip-land: oklch(0.5 0.1 55);
-    --flip-black: oklch(0.72 0.01 60);
-    --flip-white: oklch(0.97 0.004 70);
-    --flip-highlight-select: oklch(0.75 0.13 55);
-    --flip-highlight-predict: oklch(0.78 0.12 55 / 0.5);
-    --flip-highlight-move-from: oklch(0.68 0.14 55);
-    --flip-highlight-move-to: oklch(0.7 0.14 150);
+    /* 棋盘：深色（格子稍亮，黑子保持真黑 + 亮描边保证深底可见） */
+    --flip-hex: oklch(0.31 0.02 285);
+    --flip-hex-edge: oklch(0.42 0.025 285);
+    --flip-land: oklch(0.56 0.15 50);
+    --flip-black: oklch(0.14 0.012 60);
+    --flip-white: oklch(0.96 0.005 70);
+    --flip-highlight-select: oklch(0.72 0.15 50);
+    --flip-highlight-predict: oklch(0.75 0.13 50 / 0.5);
+    --flip-highlight-move-from: oklch(0.7 0.14 55);
+    --flip-highlight-move-to: oklch(0.7 0.13 150);
     --flip-highlight-cursor: oklch(0.62 0.13 250);
-    --flip-piece-stroke-black: oklch(0.25 0.02 60);
-    --flip-piece-stroke-white: oklch(0.9 0.01 70);
+    --flip-piece-stroke-black: oklch(0.88 0.02 80);
+    --flip-piece-stroke-white: oklch(0.2 0.02 60);
 }
 
 @theme inline {
@@ -114,7 +118,10 @@
     --shadow-dialog: 0 8px 40px -8px rgb(0 0 0 / 0.28), 0 2px 8px -2px rgb(0 0 0 / 0.08);
     --shadow-popover: 0 4px 20px -4px rgb(0 0 0 / 0.14), 0 1px 4px -2px rgb(0 0 0 / 0.08);
     --shadow-soft: 0 1px 2px 0 rgb(0 0 0 / 0.03);
-    --shadow-glow: 0 0 0 1px rgb(255 255 255 / 0.04), 0 0 24px -4px oklch(0.7 0.12 55 / 0.4);
+    --shadow-glow: 0 0 0 1px rgb(255 255 255 / 0.04), 0 0 24px -4px oklch(0.67 0.17 50 / 0.4);
+
+    /* apple 流体缓动 */
+    --ease-fluid: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @layer base {
@@ -138,8 +145,20 @@
             "Microsoft YaHei",
             sans-serif;
     }
+    /* apple 排版：标题负字距、收紧行高；正文舒展 */
+    h1,
+    h2,
+    h3,
+    h4 {
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+    }
+    p {
+        line-height: 1.6;
+    }
     ::selection {
-        background: oklch(0.85 0.08 60 / 0.4);
+        background: oklch(0.85 0.1 50 / 0.4);
     }
     /* 细滚动条 */
     *::-webkit-scrollbar {
@@ -155,5 +174,17 @@
     }
     *::-webkit-scrollbar-track {
         background: transparent;
+    }
+}
+
+/* reduced-motion：尊重系统减弱动态设置 */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
     }
 }

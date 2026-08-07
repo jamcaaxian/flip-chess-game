@@ -86,7 +86,7 @@ function MiniBoard({ board, highlight }: { board: number[][]; highlight?: Array<
                 return (
                     <div
                         key={`${c.x}-${c.y}`}
-                        className={`flex size-8 items-center justify-center rounded text-[11px] ${s.bg} ${s.fg} ${s.border ? "border" : ""} ${hl ? "ring-2 ring-amber-500" : ""}`}
+                        className={`flex size-8 items-center justify-center rounded text-[11px] ${s.bg} ${s.fg} ${s.border ? "border" : ""} ${hl ? "ring-2 ring-primary" : ""}`}
                         title={`(${c.x + 1},${c.y + 1})`}
                     >
                         {s.mark}
@@ -187,7 +187,7 @@ function GameDetail({ id, onBack }: { id: string; onBack: () => void }) {
                             </TableHeader>
                             <TableBody>
                                 {moves.map(m => (
-                                    <TableRow key={m.seq} className={m.seq === step ? "bg-amber-500/10" : undefined}>
+                                    <TableRow key={m.seq} className={m.seq === step ? "bg-primary/10" : undefined}>
                                         <TableCell>{m.seq}</TableCell>
                                         <TableCell>{m.player === "black" ? t("black") : t("white")}</TableCell>
                                         <TableCell>{m.from_x != null ? `(${m.from_x},${m.from_y})` : "—"}</TableCell>
