@@ -43,12 +43,12 @@ FLIP 阴阳怪棋是一款**六边形翻转棋**网页游戏：黑方先行，�
 
 ## 特性
 
-| 端 | 能力 |
-| --- | --- |
-| 🎮 游戏端 | 本地对战 / 挑战 AI / 在线对战三种模式；新手教程（L0–L6 + 挑战卡 C1–C4）；棋谱复制/加载/悔棋/逐步回放；中英双语；键盘 / 手柄 / 触屏输入 |
-| 🤖 后端 | LLM 代理（多 provider、难度提示词版本化、结构化走子 + 服务端校验、超时重试与安全降级）；在线对战房间（Durable Object、断线重连、聊天/悔棋）；数据采集与全量落库 |
-| 📈 管理后台 | AI 配置热更新；统计仪表盘；对局明细与步进回放；LLM 调用日志；行为埋点；**NDJSON 数据导出（训练数据集）** |
-| 🎨 设计系统 | Tailwind CSS v4 + shadcn/ui；浅色 / 深色 / 跟随系统三主题；Cloudflare 橙品牌色；毛玻璃与微动效（尊重 `prefers-reduced-motion`） |
+| 端          | 能力                                                                                                                                                            |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🎮 游戏端   | 本地对战 / 挑战 AI / 在线对战三种模式；新手教程（L0–L6 + 挑战卡 C1–C4）；棋谱复制/加载/悔棋/逐步回放；中英双语；键盘 / 手柄 / 触屏输入                          |
+| 🤖 后端     | LLM 代理（多 provider、难度提示词版本化、结构化走子 + 服务端校验、超时重试与安全降级）；在线对战房间（Durable Object、断线重连、聊天/悔棋）；数据采集与全量落库 |
+| 📈 管理后台 | AI 配置热更新；统计仪表盘；对局明细与步进回放；LLM 调用日志；行为埋点；**NDJSON 数据导出（训练数据集）**                                                        |
+| 🎨 设计系统 | Tailwind CSS v4 + shadcn/ui；浅色 / 深色 / 跟随系统三主题；Cloudflare 橙品牌色；毛玻璃与微动效（尊重 `prefers-reduced-motion`）                                 |
 
 ## 截图
 
@@ -96,12 +96,12 @@ flowchart LR
 
 ## 技术栈
 
-| 层 | 技术 |
-| --- | --- |
+| 层   | 技术                                                                                  |
+| ---- | ------------------------------------------------------------------------------------- |
 | 前端 | React 19 · TypeScript 7 · Vite · zustand · Tailwind CSS v4 · shadcn/ui · lucide-react |
-| 后端 | Cloudflare Workers · Durable Objects · D1 · KV · Static Assets · WebSocket |
-| 测试 | Vitest（规则引擎单测 + 后端集成测试） |
-| 工程 | npm workspaces（monorepo）· GitHub Actions CI · Prettier |
+| 后端 | Cloudflare Workers · Durable Objects · D1 · KV · Static Assets · WebSocket            |
+| 测试 | Vitest（规则引擎单测 + 后端集成测试）                                                 |
+| 工程 | npm workspaces（monorepo）· GitHub Actions CI · Prettier                              |
 
 ## 快速开始
 
