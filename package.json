@@ -1,0 +1,29 @@
+{
+  "name": "flip-chess-game",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FLIP 阴阳怪棋 — 开源的六边形翻转棋平台（LLM 驱动的挑战 AI 对手）",
+  "license": "MIT",
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "workers/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @flip/rules && npm run build -w @flip/web && npm run build -w @flip/admin",
+    "clean:dist": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "dev:web": "npm run dev -w @flip/web",
+    "dev:admin": "npm run dev -w @flip/admin",
+    "dev:api": "npm run dev -w @flip/api",
+    "deploy:api": "npm run deploy -w @flip/api",
+    "db:migrate:local": "npm run db:migrate:local -w @flip/api",
+    "db:migrate:remote": "npm run db:migrate:remote -w @flip/api"
+  },
+  "devDependencies": {
+    "prettier": "^3.3.3",
+    "typescript": "^7.0.2"
+  }
+}
