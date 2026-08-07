@@ -16,23 +16,18 @@ svg.board-svg .piece-move {
     transition: transform 250ms var(--ease-out);
 }
 
-/* 棋子翻面：scaleX 挤压至临界再展开，中途换色（250ms，ease-out） */
-@keyframes flip-piece-x {
-    0% {
-        transform: scaleX(1);
-    }
-    45% {
-        transform: scaleX(0.06);
-    }
-    55% {
-        transform: scaleX(0.06);
-    }
+/* 棋子翻面：原位小幅翻转（垂直挤压，如硬币翻面），200ms 中途换色 */
+@keyframes flip-piece {
+    0%,
     100% {
-        transform: scaleX(1);
+        transform: scaleY(1);
+    }
+    50% {
+        transform: scaleY(0.25);
     }
 }
 svg.board-svg .piece-flip {
-    animation: flip-piece-x 250ms var(--ease-out);
+    animation: flip-piece 200ms var(--ease-out);
     transform-origin: center;
 }
 
@@ -47,6 +42,34 @@ svg.board-svg .piece-flip {
 }
 .route-fade-in {
     animation: route-fade-in 160ms var(--ease-out);
+}
+
+/* 胜负结算：奖杯轻微弹入（稀少时刻，delight 预算） */
+@keyframes trophy-pop {
+    0% {
+        transform: scale(0.85);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+.trophy-pop {
+    animation: trophy-pop 240ms var(--ease-out);
+}
+
+/* 状态徽章切换：极短促的近不可感缩放（回合切换，tens/局） */
+@keyframes status-pop {
+    0% {
+        transform: scale(0.97);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+.status-pop {
+    animation: status-pop 140ms var(--ease-out);
 }
 
 svg.board-svg polygon {

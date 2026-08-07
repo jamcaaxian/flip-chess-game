@@ -1,6 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { GameState, Move, Piece, Pos } from "@flip/rules";
-import { boardViewBox, CENTER_CELL, hexCenter, hexPath, isIsland } from "../lib/hex";
+import {
+    boardViewBox,
+    CENTER_CELL,
+    hexCenter,
+    hexPath,
+    isIsland,
+} from "../lib/hex";
 import { usePrefersReducedMotion } from "../lib/usePrefersReducedMotion";
 import { cn } from "@flip/ui";
 
@@ -26,33 +32,57 @@ interface BoardProps {
     onCellClick?: (pos: Pos) => void;
     disabled?: boolean;
     cellSize?: number; // 像素每单位（影响导出尺寸）
+    /** 自适应模式：填满容器并按 viewBox 等比缩放（棋盘页无滚动条布局用） */
+    fill?: boolean;
 }
 
 const key = (p: Pos) => `${p.x},${p.y}`;
 
 function cellFill(pos: Pos): string {
-    if (pos.x === CENTER_CELL.x && pos.y === CENTER_CELL.y) return "var(--flip-land)";
+    if (pos.x === CENTER_CELL.x && pos.y === CENTER_CELL.y)
+        return "var(--flip-land)";
     if (isIsland(pos)) return "var(--flip-land)";
     return "var(--flip-hex)";
 }
 
-function cellStroke(pos: Pos, highlights: HighlightState | undefined): string | undefined {
+function cellStroke(
+    pos: Pos,
+    highlights: HighlightState | undefined,
+): string | undefined {
     if (!highlights) return undefined;
     const k = key(pos);
     if (highlights.extra?.[k]) return highlights.extra[k];
-    if (highlights.moveTo && highlights.moveTo.x === pos.x && highlights.moveTo.y === pos.y) {
+    if (
+        highlights.moveTo &&
+        highlights.moveTo.x === pos.x &&
+        highlights.moveTo.y === pos.y
+    ) {
         return "var(--flip-highlight-move-to)";
     }
-    if (highlights.moveFrom && highlights.moveFrom.x === pos.x && highlights.moveFrom.y === pos.y) {
+    if (
+        highlights.moveFrom &&
+        highlights.moveFrom.x === pos.x &&
+        highlights.moveFrom.y === pos.y
+    ) {
         return "var(--flip-highlight-move-from)";
     }
-    if (highlights.selected && highlights.selected.x === pos.x && highlights.selected.y === pos.y) {
+    if (
+        highlights.selected &&
+        highlights.selected.x === pos.x &&
+        highlights.selected.y === pos.y
+    ) {
         return "var(--flip-highlight-select)";
     }
-    if (highlights.cursor && highlights.cursor.x === pos.x && highlights.cursor.y === pos.y) {
+    if (
+        highlights.cursor &&
+        highlights.cursor.x === pos.x &&
+        highlights.cursor.y === pos.y
+    ) {
         return "var(--flip-highlight-cursor)";
     }
-    if (highlights.validMoves?.some(m => m.to.x === pos.x && m.to.y === pos.y)) {
+    if (
+        highlights.validMoves?.some((m) => m.to.x === pos.x && m.to.y === pos.y)
+    ) {
         return "var(--flip-highlight-predict)";
     }
     return undefined;
@@ -62,7 +92,7 @@ function CellPolygon({
     pos,
     highlights,
     onCellClick,
-    disabled
+    disabled,
 }: {
     pos: Pos;
     highlights?: HighlightState;
@@ -83,12 +113,12 @@ function CellPolygon({
             strokeLinejoin="round"
             className={cn(isLandCell && "land-cell")}
             onClick={
-                disabled || !onCellClick ? undefined : (
-                    e => {
-                        e.stopPropagation();
-                        onCellClick(pos);
-                    }
-                )
+                disabled || !onCellClick
+                    ? undefined
+                    : (e) => {
+                          e.stopPropagation();
+                          onCellClick(pos);
+                      }
             }
             style={{ cursor: disabled || !onCellClick ? "default" : "pointer" }}
         >
@@ -107,7 +137,10 @@ function PieceView({ piece }: { piece: Piece }) {
     /* —— 移动：从上一格平移到当前格（transform-only） —— */
     // StrictMode 安全：ref 在 rAF 动画起始时才更新（双调用不会把"上一位置"提前吞掉）
     const prevPosRef = useRef<Pos>(pos);
-    const [moveState, setMoveState] = useState({ offset: { x: 0, y: 0 }, moving: false });
+    const [moveState, setMoveState] = useState({
+        offset: { x: 0, y: 0 },
+        moving: false,
+    });
 
     useLayoutEffect(() => {
         const prev = prevPosRef.current;
@@ -115,7 +148,10 @@ function PieceView({ piece }: { piece: Piece }) {
         if (reduce) return;
         const pc = hexCenter(prev);
         // 先置于旧格（无过渡；布局效应在绘制前同步生效，用户看不到新格闪现）
-        setMoveState({ offset: { x: pc.x - c.x, y: pc.y - c.y }, moving: false });
+        setMoveState({
+            offset: { x: pc.x - c.x, y: pc.y - c.y },
+            moving: false,
+        });
         // 下一帧开启过渡归位，并在此刻才更新 ref
         const raf = requestAnimationFrame(() => {
             prevPosRef.current = pos;
@@ -137,12 +173,12 @@ function PieceView({ piece }: { piece: Piece }) {
             return;
         }
         setFlipping(true);
-        // 125ms 时在 scaleX≈0 的临界点换色，250ms 时结束翻转
+        // 100ms 时在 scaleY≈0 的临界点换色，200ms 时结束翻转
         const swap = setTimeout(() => {
             displaySideRef.current = piece.side;
             setDisplaySide(piece.side);
-        }, 125);
-        const done = setTimeout(() => setFlipping(false), 250);
+        }, 100);
+        const done = setTimeout(() => setFlipping(false), 200);
         return () => {
             clearTimeout(swap);
             clearTimeout(done);
@@ -150,11 +186,14 @@ function PieceView({ piece }: { piece: Piece }) {
     }, [piece.side, reduce]);
 
     return (
-        // 外层 g：移动（translate）；内层 g：翻面（scaleX）。两者互不冲突。
+        // 外层 g：移动（translate）；内层 g：翻面（scaleY）。两者互不冲突。
         <g
             transform={`translate(${moveState.offset.x} ${moveState.offset.y})`}
             className={cn(moveState.moving && "piece-move")}
-            style={{ pointerEvents: "none", filter: "drop-shadow(0 0.1 0.18 rgb(0 0 0 / 0.32))" }}
+            style={{
+                pointerEvents: "none",
+                filter: "drop-shadow(0 0.1 0.18 rgb(0 0 0 / 0.32))",
+            }}
         >
             <g className={cn(flipping && "piece-flip")}>
                 <circle
@@ -162,7 +201,11 @@ function PieceView({ piece }: { piece: Piece }) {
                     cy={c.y}
                     r={PIECE_R}
                     fill={black ? "var(--flip-black)" : "var(--flip-white)"}
-                    stroke={black ? "var(--flip-piece-stroke-black)" : "var(--flip-piece-stroke-white)"}
+                    stroke={
+                        black
+                            ? "var(--flip-piece-stroke-black)"
+                            : "var(--flip-piece-stroke-white)"
+                    }
                     strokeWidth={0.07}
                 />
                 {/* 高光（高级感光泽） */}
@@ -181,7 +224,11 @@ function PieceView({ piece }: { piece: Piece }) {
                         cy={c.y}
                         r={PIECE_R * 0.45}
                         fill="none"
-                        stroke={black ? "var(--flip-piece-stroke-black)" : "var(--flip-piece-stroke-white)"}
+                        stroke={
+                            black
+                                ? "var(--flip-piece-stroke-black)"
+                                : "var(--flip-piece-stroke-white)"
+                        }
                         strokeWidth={0.1}
                     />
                 )}
@@ -191,7 +238,14 @@ function PieceView({ piece }: { piece: Piece }) {
 }
 
 /** 六边形棋盘视图（SVG） */
-export default function Board({ state, highlights, onCellClick, disabled = false, cellSize = 42 }: BoardProps) {
+export default function Board({
+    state,
+    highlights,
+    onCellClick,
+    disabled = false,
+    cellSize = 42,
+    fill = false
+}: BoardProps) {
     const vb = boardViewBox();
     const cells: Pos[] = [];
     for (let x = 1; x <= 7; x++) {
@@ -205,27 +259,34 @@ export default function Board({ state, highlights, onCellClick, disabled = false
     const boardCells: Pos[] = [];
     for (let x = 1; x <= 7; x++) {
         const range: [number, number] =
-            x === 1 ? [1, 4]
-            : x === 2 ? [1, 5]
-            : x === 3 ? [1, 6]
-            : x === 4 ? [1, 7]
-            : x === 5 ? [2, 7]
-            : x === 6 ? [3, 7]
-            : [4, 7];
+            x === 1
+                ? [1, 4]
+                : x === 2
+                  ? [1, 5]
+                  : x === 3
+                    ? [1, 6]
+                    : x === 4
+                      ? [1, 7]
+                      : x === 5
+                        ? [2, 7]
+                        : x === 6
+                          ? [3, 7]
+                          : [4, 7];
         for (let y = range[0]; y <= range[1]; y++) boardCells.push({ x, y });
     }
 
     return (
         <svg
             viewBox={`${vb.minX} ${vb.minY} ${vb.width} ${vb.height}`}
-            width={vb.width * cellSize}
-            height={vb.height * cellSize}
+            width={fill ? undefined : vb.width * cellSize}
+            height={fill ? undefined : vb.height * cellSize}
+            preserveAspectRatio="xMidYMid meet"
             role="img"
             aria-label="FLIP 六边形棋盘"
-            className="board-svg max-w-full"
+            className={cn("board-svg max-w-full", fill && "h-full w-full")}
         >
             {/* 岛位 */}
-            {cells.map(p => (
+            {cells.map((p) => (
                 <CellPolygon
                     key={key(p)}
                     pos={p}
@@ -235,7 +296,7 @@ export default function Board({ state, highlights, onCellClick, disabled = false
                 />
             ))}
             {/* 棋盘格 */}
-            {boardCells.map(p => (
+            {boardCells.map((p) => (
                 <CellPolygon
                     key={key(p)}
                     pos={p}
@@ -245,7 +306,7 @@ export default function Board({ state, highlights, onCellClick, disabled = false
                 />
             ))}
             {/* 棋子 */}
-            {state.pieces.map(p => (
+            {state.pieces.map((p) => (
                 <PieceView key={`${p.team}-${p.id}`} piece={p} />
             ))}
         </svg>

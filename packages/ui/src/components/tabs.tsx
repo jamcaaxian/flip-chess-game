@@ -2,38 +2,58 @@ import * as TabsPrimitive from "@radix-ui/react-tabs";
 import * as React from "react";
 import { cn } from "../lib/utils";
 
-function Tabs({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Root>) {
-    return <TabsPrimitive.Root className={cn("flex flex-col gap-2", className)} {...props} />;
+function Tabs({
+    className,
+    ...props
+}: React.ComponentProps<typeof TabsPrimitive.Root>) {
+    return (
+        <TabsPrimitive.Root
+            className={cn("flex flex-col gap-2", className)}
+            {...props}
+        />
+    );
 }
 
-function TabsList({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.List>) {
+function TabsList({
+    className,
+    ...props
+}: React.ComponentProps<typeof TabsPrimitive.List>) {
     return (
         <TabsPrimitive.List
             className={cn(
                 "inline-flex h-9 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground",
-                className
+                className,
             )}
             {...props}
         />
     );
 }
 
-function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Trigger>) {
+function TabsTrigger({
+    className,
+    ...props
+}: React.ComponentProps<typeof TabsPrimitive.Trigger>) {
     return (
         <TabsPrimitive.Trigger
             className={cn(
                 "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium transition-[background-color,color,box-shadow] [--tw-duration:var(--duration-overlay)] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm [&_svg]:pointer-events-none [&_svg:not([class*=size-])]:size-4",
-                className
+                className,
             )}
             {...props}
         />
     );
 }
 
-function TabsContent({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Content>) {
+function TabsContent({
+    className,
+    ...props
+}: React.ComponentProps<typeof TabsPrimitive.Content>) {
     return (
         <TabsPrimitive.Content
-            className={cn("flex-1 outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}
+            className={cn(
+                "flex-1 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                className,
+            )}
             {...props}
         />
     );

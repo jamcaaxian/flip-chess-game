@@ -129,12 +129,18 @@
     --radius-xl: calc(var(--radius) + 4px);
 
     /* 高级阴影体系（浅色下淡而分层；深色下稍深） */
-    --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.04), 0 2px 12px -2px rgb(0 0 0 / 0.06);
-    --shadow-card-hover: 0 2px 4px 0 rgb(0 0 0 / 0.05), 0 12px 28px -6px rgb(0 0 0 / 0.14);
-    --shadow-dialog: 0 8px 40px -8px rgb(0 0 0 / 0.28), 0 2px 8px -2px rgb(0 0 0 / 0.08);
-    --shadow-popover: 0 4px 20px -4px rgb(0 0 0 / 0.14), 0 1px 4px -2px rgb(0 0 0 / 0.08);
+    --shadow-card:
+        0 1px 2px 0 rgb(0 0 0 / 0.04), 0 2px 12px -2px rgb(0 0 0 / 0.06);
+    --shadow-card-hover:
+        0 2px 4px 0 rgb(0 0 0 / 0.05), 0 12px 28px -6px rgb(0 0 0 / 0.14);
+    --shadow-dialog:
+        0 8px 40px -8px rgb(0 0 0 / 0.28), 0 2px 8px -2px rgb(0 0 0 / 0.08);
+    --shadow-popover:
+        0 4px 20px -4px rgb(0 0 0 / 0.14), 0 1px 4px -2px rgb(0 0 0 / 0.08);
     --shadow-soft: 0 1px 2px 0 rgb(0 0 0 / 0.03);
-    --shadow-glow: 0 0 0 1px rgb(255 255 255 / 0.04), 0 0 24px -4px oklch(0.67 0.17 50 / 0.4);
+    --shadow-glow:
+        0 0 0 1px rgb(255 255 255 / 0.04),
+        0 0 24px -4px oklch(0.67 0.17 50 / 0.4);
 
     /* 统一动效曲线（引用 :root 真实变量，ease-out 等工具类即用此值） */
     --ease-out: var(--ease-out);

@@ -45,8 +45,11 @@ export default function StatusBar({
     }
 
     return (
-        <Badge variant="outline" className={cn("gap-1.5 px-3 py-1 text-sm font-medium", cls)}>
-            <Icon className="size-4" />
+        <Badge
+            key={`${turn}-${thinking ? 1 : 0}-${winner ?? "none"}`}
+            variant="outline"
+            className={cn("gap-1.5 px-3 py-1 text-sm font-medium status-pop", cls)}
+        >            <Icon className="size-4" />
             {label}
             {mode === "challenge_ai" && !winner && (
                 <span className="opacity-70">· {turn === "black" ? t("black") : t("white")}</span>

@@ -10,7 +10,8 @@ export type Route = "home" | "local" | "ai" | "online" | "tutorial";
 
 function parseRoute(): Route {
     const h = window.location.hash.replace(/^#\/?/, "");
-    if (h === "local" || h === "ai" || h === "online" || h === "tutorial") return h;
+    if (h === "local" || h === "ai" || h === "online" || h === "tutorial")
+        return h;
     return "home";
 }
 
@@ -29,7 +30,10 @@ export default function App() {
 
     return (
         <TooltipProvider>
-            <div key={route} className="route-fade-in flex min-h-screen w-full flex-col items-center">
+            <div
+                key={route}
+                className="route-fade-in flex min-h-screen w-full flex-col items-center"
+            >
                 {route === "home" && <Home />}
                 {route === "local" && <LocalGame />}
                 {route === "ai" && <AiGame />}

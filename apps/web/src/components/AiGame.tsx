@@ -80,9 +80,9 @@ export default function AiGame() {
                         <BrainCircuit className="size-4 animate-pulse" />
                         <span>{t("aiTurnHint")}</span>
                         <span className="flex gap-1">
-                            <span className="size-1.5 animate-bounce rounded-full bg-current [animation-delay:0ms]" />
-                            <span className="size-1.5 animate-bounce rounded-full bg-current [animation-delay:150ms]" />
-                            <span className="size-1.5 animate-bounce rounded-full bg-current [animation-delay:300ms]" />
+                            <span className="size-1.5 animate-pulse rounded-full bg-current [animation-delay:0ms]" />
+                            <span className="size-1.5 animate-pulse rounded-full bg-current [animation-delay:150ms]" />
+                            <span className="size-1.5 animate-pulse rounded-full bg-current [animation-delay:300ms]" />
                         </span>
                     </div>
                 :   null

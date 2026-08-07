@@ -77,9 +77,9 @@ export default function GameScreen({
     };
 
     return (
-        <div className="flex w-full flex-col items-center gap-4 px-4 py-6">
+        <div className="flex h-dvh w-full flex-col items-center gap-3 overflow-hidden px-4 py-4">
             {/* 顶部操作区（毛玻璃） */}
-            <div className="flex w-full max-w-xl items-center gap-2 rounded-2xl border border-border/60 bg-background/60 px-3 py-2 shadow-card backdrop-blur-xl">
+            <div className="flex w-full max-w-xl shrink-0 items-center gap-2 rounded-2xl border border-border/60 bg-background/60 px-3 py-2 shadow-card backdrop-blur-xl">
                 <Button variant="outline" size="icon" onClick={() => go("home")} aria-label={t("back")}>
                     <ArrowLeft className="size-4" />
                 </Button>
@@ -88,24 +88,29 @@ export default function GameScreen({
                 <ThemeToggle labels={{ light: t("themeLight"), dark: t("themeDark"), system: t("themeSystem") }} />
             </div>
 
-            {/* 棋盘 */}
-            <Card className="w-fit border-border/60 p-4 shadow-card">
-                <Board
-                    state={state}
-                    highlights={{ selected, validMoves, moveFrom, moveTo, cursor }}
-                    onCellClick={effectiveClick}
-                    disabled={!!winner || thinking}
-                />
-            </Card>
+            {/* 棋盘：占满剩余空间，自适应缩放，绝无滚动 */}
+            <div className="flex min-h-0 min-w-0 w-full flex-1 items-center justify-center">
+                <Card className="flex h-full min-h-0 w-full max-w-3xl items-center justify-center border-border/60 p-4 shadow-card">
+                    <Board
+                        state={state}
+                        highlights={{ selected, validMoves, moveFrom, moveTo, cursor }}
+                        onCellClick={effectiveClick}
+                        disabled={!!winner || thinking}
+                        fill
+                    />
+                </Card>
+            </div>
 
-            <RecordBar />
-            {footer}
+            <div className="shrink-0">
+                <RecordBar />
+            </div>
+            {footer && <div className="flex w-full max-w-xl shrink-0 justify-center">{footer}</div>}
 
             {/* 胜负弹窗 */}
             <Dialog open={!!winner} onOpenChange={() => undefined}>
                 <DialogContent showCloseButton={false} className="sm:max-w-sm">
                     <DialogHeader className="items-center text-center">
-                        <div className="mb-2 flex size-14 items-center justify-center rounded-full bg-linear-to-br from-orange-400 to-orange-600 text-white shadow-lg">
+                        <div className="mb-2 flex size-14 items-center justify-center rounded-full bg-linear-to-br from-orange-400 to-orange-600 text-white shadow-lg trophy-pop">
                             <Trophy className="size-7" />
                         </div>
                         <DialogTitle className="text-xl">

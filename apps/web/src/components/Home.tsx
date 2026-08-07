@@ -16,7 +16,7 @@ import {
     SelectItem,
     SelectTrigger,
     SelectValue,
-    ThemeToggle
+    ThemeToggle,
 } from "@flip/ui";
 import { useI18n } from "../i18n";
 import { useGame } from "../store/game";
@@ -27,7 +27,7 @@ import { cn } from "@flip/ui";
 
 export default function Home() {
     const { t, lang, setLang } = useI18n();
-    const newGame = useGame(s => s.newGame);
+    const newGame = useGame((s) => s.newGame);
     const [aiSetup, setAiSetup] = useState(false);
     const [team, setTeam] = useState<Team>("black");
     const [difficulty, setDifficulty] = useState<Difficulty>("normal");
@@ -63,7 +63,7 @@ export default function Home() {
             desc: t("modeLocalDesc"),
             icon: Users,
             action: startLocal,
-            accent: "from-orange-400 to-orange-600"
+            accent: "from-orange-400 to-orange-600",
         },
         {
             key: "ai",
@@ -71,7 +71,7 @@ export default function Home() {
             desc: t("modeAiDesc"),
             icon: Bot,
             action: () => setAiSetup(true),
-            accent: "from-amber-400 to-orange-500"
+            accent: "from-amber-400 to-orange-500",
         },
         {
             key: "online",
@@ -79,7 +79,7 @@ export default function Home() {
             desc: t("modeOnlineDesc"),
             icon: Globe,
             action: startOnline,
-            accent: "from-sky-400 to-blue-600"
+            accent: "from-sky-400 to-blue-600",
         },
         {
             key: "tutorial",
@@ -87,8 +87,8 @@ export default function Home() {
             desc: t("modeTutorialDesc"),
             icon: GraduationCap,
             action: startTutorial,
-            accent: "from-violet-400 to-purple-600"
-        }
+            accent: "from-violet-400 to-purple-600",
+        },
     ];
 
     return (
@@ -107,35 +107,50 @@ export default function Home() {
                     <div className="flex size-9 items-center justify-center rounded-full bg-linear-to-br from-orange-400 to-orange-600 text-lg font-black text-white shadow-md">
                         F
                     </div>
-                    <span className="text-sm font-semibold tracking-widest text-foreground/80">{t("appTitleSub")}</span>
+                    <span className="text-sm font-semibold tracking-widest text-foreground/80">
+                        {t("appTitleSub")}
+                    </span>
                 </div>
                 <div className="flex items-center gap-2">
                     <Button
                         variant="outline"
                         size="icon"
-                        onClick={() => setLang(lang === "zh-CN" ? "en-US" : "zh-CN")}
+                        onClick={() =>
+                            setLang(lang === "zh-CN" ? "en-US" : "zh-CN")
+                        }
                         aria-label="语言"
                     >
                         {lang === "zh-CN" ? "EN" : "中"}
                     </Button>
-                    <ThemeToggle labels={{ light: t("themeLight"), dark: t("themeDark"), system: t("themeSystem") }} />
+                    <ThemeToggle
+                        labels={{
+                            light: t("themeLight"),
+                            dark: t("themeDark"),
+                            system: t("themeSystem"),
+                        }}
+                    />
                 </div>
             </header>
 
             {/* Hero */}
             <div className="mt-20 flex flex-col items-center text-center">
-                <Badge variant="brand" className="mb-4 gap-1.5 px-3 py-1 text-xs">
+                <Badge
+                    variant="brand"
+                    className="mb-4 gap-1.5 px-3 py-1 text-xs"
+                >
                     阴阳 · FLIP
                 </Badge>
                 <h1 className="bg-linear-to-br from-foreground to-foreground/70 bg-clip-text text-4xl font-bold tracking-tight text-transparent sm:text-5xl">
                     {t("appTitle")}
                 </h1>
-                <p className="mt-4 max-w-md text-sm text-muted-foreground">{t("appTitleSub")} · 六边形翻转棋对战平台</p>
+                <p className="mt-4 max-w-md text-sm text-muted-foreground">
+                    {t("appTitleSub")} · 六边形翻转棋对战平台
+                </p>
             </div>
 
             {/* 模式卡片 */}
             <div className="mt-12 grid w-full max-w-3xl grid-cols-1 gap-4 sm:grid-cols-2">
-                {modes.map(m => (
+                {modes.map((m) => (
                     <Card
                         key={m.key}
                         className="group cursor-pointer overflow-hidden border-border/60 transition-[transform,border-color,box-shadow,background-color] [--tw-duration:var(--duration-overlay)] ease-out active:scale-[0.98] pointer-fine:hover:-translate-y-1 hover:border-primary/40 hover:shadow-card-hover"
@@ -145,13 +160,15 @@ export default function Home() {
                             <div
                                 className={cn(
                                     "mb-4 flex size-12 items-center justify-center rounded-xl bg-linear-to-br text-white shadow-md transition-transform [--tw-duration:var(--duration-overlay)] ease-out pointer-fine:group-hover:scale-110",
-                                    m.accent
+                                    m.accent,
                                 )}
                             >
                                 <m.icon className="size-6" />
                             </div>
                             <h3 className="text-lg font-semibold">{m.title}</h3>
-                            <p className="mt-1 text-sm text-muted-foreground">{m.desc}</p>
+                            <p className="mt-1 text-sm text-muted-foreground">
+                                {m.desc}
+                            </p>
                         </div>
                     </Card>
                 ))}
@@ -162,37 +179,60 @@ export default function Home() {
                 <DialogContent className="sm:max-w-sm">
                     <DialogHeader>
                         <DialogTitle>{t("modeAi")}</DialogTitle>
-                        <DialogDescription>{t("modeAiSetupHint")}</DialogDescription>
+                        <DialogDescription>
+                            {t("modeAiSetupHint")}
+                        </DialogDescription>
                     </DialogHeader>
                     <div className="grid gap-4 py-2">
                         <div className="grid gap-2">
                             <Label>{t("chooseTeam")}</Label>
-                            <Select value={team} onValueChange={v => setTeam(v as Team)}>
+                            <Select
+                                value={team}
+                                onValueChange={(v) => setTeam(v as Team)}
+                            >
                                 <SelectTrigger className="w-full">
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="black">{t("black")}</SelectItem>
-                                    <SelectItem value="white">{t("white")}</SelectItem>
+                                    <SelectItem value="black">
+                                        {t("black")}
+                                    </SelectItem>
+                                    <SelectItem value="white">
+                                        {t("white")}
+                                    </SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
                         <div className="grid gap-2">
                             <Label>{t("difficulty")}</Label>
-                            <Select value={difficulty} onValueChange={v => setDifficulty(v as Difficulty)}>
+                            <Select
+                                value={difficulty}
+                                onValueChange={(v) =>
+                                    setDifficulty(v as Difficulty)
+                                }
+                            >
                                 <SelectTrigger className="w-full">
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="easy">{t("difficultyEasy")}</SelectItem>
-                                    <SelectItem value="normal">{t("difficultyNormal")}</SelectItem>
-                                    <SelectItem value="hard">{t("difficultyHard")}</SelectItem>
+                                    <SelectItem value="easy">
+                                        {t("difficultyEasy")}
+                                    </SelectItem>
+                                    <SelectItem value="normal">
+                                        {t("difficultyNormal")}
+                                    </SelectItem>
+                                    <SelectItem value="hard">
+                                        {t("difficultyHard")}
+                                    </SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
                     </div>
                     <DialogFooter>
-                        <Button variant="ghost" onClick={() => setAiSetup(false)}>
+                        <Button
+                            variant="ghost"
+                            onClick={() => setAiSetup(false)}
+                        >
                             {t("cancel")}
                         </Button>
                         <Button variant="brand" onClick={startAi}>

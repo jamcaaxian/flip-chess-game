@@ -106,9 +106,9 @@ export default function PuzzleBoard({
     }
 
     return (
-        <div className="flex flex-col items-center gap-3">
+        <div className="flex h-full min-h-0 w-full max-w-xl flex-col items-center gap-2">
             {/* 工具条 */}
-            <div className="flex w-full max-w-xl items-center gap-2">
+            <div className="flex w-full shrink-0 items-center gap-2">
                 {showHints && (
                     <Button
                         variant="outline"
@@ -134,19 +134,22 @@ export default function PuzzleBoard({
                 </span>
             </div>
 
-            {/* 棋盘 */}
-            <Card className="w-fit border-border/60 p-4 shadow-card">
-                <Board
-                    state={state}
-                    highlights={{ selected, validMoves: legal, extra: extras }}
-                    onCellClick={click}
-                    disabled={done}
-                />
-            </Card>
+            {/* 棋盘：占满剩余空间，自适应缩放 */}
+            <div className="flex min-h-0 min-w-0 w-full flex-1 items-center justify-center">
+                <Card className="flex h-full min-h-0 w-full items-center justify-center border-border/60 p-4 shadow-card">
+                    <Board
+                        state={state}
+                        highlights={{ selected, validMoves: legal, extra: extras }}
+                        onCellClick={click}
+                        disabled={done}
+                        fill
+                    />
+                </Card>
+            </div>
 
             {/* 完成提示 */}
             {done ?
-                <div className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300">
+                <div className="flex shrink-0 items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300">
                     <CheckCircle2 className="size-4" />
                     {t("puzzleDone")}（{moves} {t("moveCount")}）
                 </div>

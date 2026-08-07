@@ -43,11 +43,13 @@ function ExploreLesson({ onDone }: { onDone: () => void }) {
     };
 
     return (
-        <div className="flex flex-col items-center gap-3">
-            <Card className="w-fit border-border/60 p-4 shadow-card">
-                <Board state={EMPTY_STATE} highlights={{ extra }} onCellClick={click} />
-            </Card>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        <div className="flex h-full min-h-0 w-full max-w-xl flex-col items-center gap-3">
+            <div className="flex min-h-0 w-full flex-1 items-center justify-center">
+                <Card className="flex h-full min-h-0 w-full items-center justify-center border-border/60 p-4 shadow-card">
+                    <Board state={EMPTY_STATE} highlights={{ extra }} onCellClick={click} fill />
+                </Card>
+            </div>
+            <div className="flex shrink-0 items-center gap-2 text-sm text-muted-foreground">
                 {t("tL0Obj")}
                 <Badge variant="brand">{found.length} / 6</Badge>
             </div>
@@ -158,8 +160,8 @@ export default function Tutorial() {
         const lesson = lessons[lessonIndex]!;
         const isL0 = lesson.id === "L0";
         return (
-            <div className="flex w-full flex-col items-center gap-3 px-4 py-6">
-                <div className="flex w-full max-w-xl items-center gap-2">
+            <div className="flex h-dvh w-full flex-col items-center gap-2 overflow-hidden px-4 py-4">
+                <div className="flex w-full max-w-xl shrink-0 items-center gap-2">
                     <Button variant="outline" size="sm" onClick={() => setView("menu")}>
                         <ArrowLeft className="size-4" />
                         {t("tutorialBack")}
@@ -172,25 +174,27 @@ export default function Tutorial() {
                     )}
                 </div>
                 {!isL0 && lesson.puzzle && (
-                    <div className="w-full max-w-xl">
-                        <div className="mb-3 rounded-lg border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
+                    <div className="w-full max-w-xl shrink-0">
+                        <div className="rounded-lg border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
                             {t(lesson.puzzle.objectiveKey)}
                         </div>
                     </div>
                 )}
-                {isL0 ?
-                    <ExploreLesson onDone={() => onLessonComplete("L0")} />
-                : lesson.puzzle ?
-                    <PuzzleBoard
-                        key={lesson.puzzle.id}
-                        puzzle={lesson.puzzle}
-                        onComplete={steps => {
-                            onLessonComplete(lesson.id);
-                            track("tutorial_done", { unit: lesson.id, steps });
-                        }}
-                        showHints={lesson.id !== "L6"}
-                    />
-                :   null}
+                <div className="flex min-h-0 min-w-0 w-full flex-1 justify-center">
+                    {isL0 ?
+                        <ExploreLesson onDone={() => onLessonComplete("L0")} />
+                    : lesson.puzzle ?
+                        <PuzzleBoard
+                            key={lesson.puzzle.id}
+                            puzzle={lesson.puzzle}
+                            onComplete={steps => {
+                                onLessonComplete(lesson.id);
+                                track("tutorial_done", { unit: lesson.id, steps });
+                            }}
+                            showHints={lesson.id !== "L6"}
+                        />
+                    :   null}
+                </div>
             </div>
         );
     }
@@ -199,8 +203,8 @@ export default function Tutorial() {
     const card = CHALLENGE_CARDS[challengeIndex]!;
     const best = tutorial.challengeBest[card.id];
     return (
-        <div className="flex w-full flex-col items-center gap-3 px-4 py-6">
-            <div className="flex w-full max-w-xl items-center gap-2">
+        <div className="flex h-dvh w-full flex-col items-center gap-2 overflow-hidden px-4 py-4">
+            <div className="flex w-full max-w-xl shrink-0 items-center gap-2">
                 <Button variant="outline" size="sm" onClick={() => setView("menu")}>
                     <ArrowLeft className="size-4" />
                     {t("tutorialBack")}
@@ -212,19 +216,21 @@ export default function Tutorial() {
                     </Badge>
                 )}
             </div>
-            <div className="w-full max-w-xl">
-                <div className="mb-3 rounded-lg border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
+            <div className="w-full max-w-xl shrink-0">
+                <div className="rounded-lg border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
                     {t(card.objectiveKey)}
                 </div>
             </div>
-            <PuzzleBoard
-                key={`${card.id}-${challengeIndex}`}
-                puzzle={card}
-                onComplete={steps => {
-                    recordChallenge(card.id, steps);
-                    track("challenge_done", { card: card.id, steps });
-                }}
-            />
+            <div className="flex min-h-0 min-w-0 w-full flex-1 justify-center">
+                <PuzzleBoard
+                    key={`${card.id}-${challengeIndex}`}
+                    puzzle={card}
+                    onComplete={steps => {
+                        recordChallenge(card.id, steps);
+                        track("challenge_done", { card: card.id, steps });
+                    }}
+                />
+            </div>
         </div>
     );
 }
