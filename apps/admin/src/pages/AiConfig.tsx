@@ -1,4 +1,21 @@
 import { useEffect, useState } from 'react';
+import { CheckCircle2, Pencil, Plus, RefreshCw, Trash2, XCircle } from 'lucide-react';
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Input,
+  Label,
+  Switch,
+  Textarea,
+} from '@flip/ui';
 import { useI18n } from '../i18n';
 import { api, AuthError } from '../api';
 
@@ -78,94 +95,121 @@ export default function AiConfig() {
 
   return (
     <>
-      <div className="row">
-        <h2 style={{ margin: 0 }}>{t('aiConfigTitle')}</h2>
-        <button onClick={() => setEditing({ ...EMPTY, id: `cfg_${Date.now()}` })}>{t('newProvider')}</button>
-        <button className="secondary" onClick={() => void load()}>{t('refresh')}</button>
-        {error && <span className="badge bad">{error}</span>}
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold">{t('aiConfigTitle')}</h2>
+          <p className="text-sm text-muted-foreground">{t('brand')}</p>
+        </div>
+        <div className="flex gap-2">
+          <Button onClick={() => setEditing({ ...EMPTY, id: `cfg_${Date.now()}` })}>
+            <Plus className="size-4" />
+            {t('newProvider')}
+          </Button>
+          <Button variant="outline" size="icon" onClick={() => void load()} aria-label={t('refresh')}>
+            <RefreshCw className="size-4" />
+          </Button>
+        </div>
       </div>
 
-      {configs.length === 0 && <div className="panel" style={{ opacity: 0.7 }}>{t('none')}</div>}
+      {error && <Badge variant="destructive">{error}</Badge>}
 
-      {configs.map((c) => (
-        <div className="panel" key={c.id} style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
-          <div style={{ flex: 1 }}>
-            <div className="row">
-              <b>{c.id}</b>
-              {c.enabled && <span className="badge ok">{t('enabled')}</span>}
-              {c.isDefault && <span className="badge">★ {t('isDefault')}</span>}
-            </div>
-            <div style={{ fontSize: 13, opacity: 0.7, marginTop: 4 }}>
-              {c.baseURL} · {c.model}
-            </div>
-            <div style={{ fontSize: 12, opacity: 0.6 }}>
-              keyRef: {c.apiKeyRef || '—'} · retry: {c.maxRetries} · timeout: {c.timeoutMs}ms · v{c.updatedAt}
-            </div>
-          </div>
-          <button className="secondary" onClick={() => setEditing({ ...c, prompts: { ...c.prompts } })}>
-            {t('edit')}
-          </button>
-          <button className="danger" onClick={() => void remove(c.id)}>
-            {t('delete')}
-          </button>
-        </div>
-      ))}
+      {configs.length === 0 && <Card><CardContent className="p-8 text-center text-sm text-muted-foreground">{t('none')}</CardContent></Card>}
 
-      {editing && (
-        <div className="panel" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <h3>{editing.id ? t('edit') : t('newProvider')}</h3>
-          <div className="row">
-            <label style={{ flex: 1 }}>
-              {t('providerId')}
-              <input value={editing.id} disabled style={{ width: '100%', marginTop: 4 }} />
-            </label>
-            <label style={{ flex: 2 }}>
-              {t('baseUrl')}
-              <input value={editing.baseURL} onChange={(e) => setEditing({ ...editing, baseURL: e.target.value })} style={{ width: '100%', marginTop: 4 }} />
-            </label>
-            <label style={{ flex: 1 }}>
-              {t('model')}
-              <input value={editing.model} onChange={(e) => setEditing({ ...editing, model: e.target.value })} style={{ width: '100%', marginTop: 4 }} />
-            </label>
-          </div>
-          <div className="row">
-            <label style={{ flex: 2 }}>
-              {t('apiKeyRef')}
-              <input value={editing.apiKeyRef} onChange={(e) => setEditing({ ...editing, apiKeyRef: e.target.value })} style={{ width: '100%', marginTop: 4 }} />
-            </label>
-            <label>
-              {t('maxRetries')}
-              <input type="number" min={0} max={5} value={editing.maxRetries} onChange={(e) => setEditing({ ...editing, maxRetries: Number(e.target.value) })} style={{ width: 80, marginTop: 4 }} />
-            </label>
-            <label>
-              {t('timeoutMs')}
-              <input type="number" min={1000} step={1000} value={editing.timeoutMs} onChange={(e) => setEditing({ ...editing, timeoutMs: Number(e.target.value) })} style={{ width: 110, marginTop: 4 }} />
-            </label>
-          </div>
-          <div className="row">
-            <label className="row">
-              <input type="checkbox" checked={editing.enabled} onChange={(e) => setEditing({ ...editing, enabled: e.target.checked })} />
-              {t('enabled')}
-            </label>
-            <label className="row">
-              <input type="checkbox" checked={editing.isDefault} onChange={(e) => setEditing({ ...editing, isDefault: e.target.checked })} />
-              {t('isDefault')}
-            </label>
-          </div>
-          <div style={{ display: 'flex', gap: 10 }}>
-            {(['easy', 'normal', 'hard'] as const).map((d) => (
-              <label key={d} style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                {t('prompts')} · {d}
-                <textarea rows={5} value={editing.prompts[d]} onChange={(e) => setPrompt(d, e.target.value)} />
-              </label>
-            ))}
-          </div>
-          <div className="row">
-            <button onClick={() => void save()}>{t('save')}</button>
-            <button className="secondary" onClick={() => setEditing(null)}>{t('cancel')}</button>
-          </div>
-        </div>
-      )}
+      <div className="grid gap-3">
+        {configs.map((c) => (
+          <Card key={c.id} className="transition-colors hover:border-amber-500/40">
+            <CardContent className="flex items-center gap-4 p-4">
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-semibold">{c.id}</span>
+                  {c.isDefault && <Badge variant="brand">★ {t('isDefault')}</Badge>}
+                  {c.enabled ? (
+                    <Badge variant="success"><CheckCircle2 className="size-3" />{t('enabled')}</Badge>
+                  ) : (
+                    <Badge variant="outline"><XCircle className="size-3" />{t('disabled')}</Badge>
+                  )}
+                </div>
+                <div className="mt-1 truncate text-sm text-muted-foreground">
+                  {c.baseURL} · {c.model}
+                </div>
+                <div className="mt-0.5 text-xs text-muted-foreground/70">
+                  keyRef: {c.apiKeyRef || '—'} · retry: {c.maxRetries} · timeout: {c.timeoutMs}ms · v{c.updatedAt}
+                </div>
+              </div>
+              <Button variant="outline" size="icon" onClick={() => setEditing({ ...c, prompts: { ...c.prompts } })} aria-label={t('edit')}>
+                <Pencil className="size-4" />
+              </Button>
+              <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => void remove(c.id)} aria-label={t('delete')}>
+                <Trash2 className="size-4" />
+              </Button>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* 编辑弹窗 */}
+      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
+        <DialogContent className="sm:max-w-xl">
+          <DialogHeader>
+            <DialogTitle>{editing?.id ? t('edit') : t('newProvider')}</DialogTitle>
+            <DialogDescription>{t('aiConfigHint')}</DialogDescription>
+          </DialogHeader>
+          {editing && (
+            <div className="grid gap-4">
+              <div className="grid gap-2">
+                <Label>{t('providerId')}</Label>
+                <Input value={editing.id} disabled />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="grid gap-2">
+                  <Label>{t('baseUrl')}</Label>
+                  <Input value={editing.baseURL} onChange={(e) => setEditing({ ...editing, baseURL: e.target.value })} />
+                </div>
+                <div className="grid gap-2">
+                  <Label>{t('model')}</Label>
+                  <Input value={editing.model} onChange={(e) => setEditing({ ...editing, model: e.target.value })} />
+                </div>
+              </div>
+              <div className="grid gap-2">
+                <Label>{t('apiKeyRef')}</Label>
+                <Input value={editing.apiKeyRef} onChange={(e) => setEditing({ ...editing, apiKeyRef: e.target.value })} />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="grid gap-2">
+                  <Label>{t('maxRetries')}</Label>
+                  <Input type="number" min={0} max={5} value={editing.maxRetries} onChange={(e) => setEditing({ ...editing, maxRetries: Number(e.target.value) })} />
+                </div>
+                <div className="grid gap-2">
+                  <Label>{t('timeoutMs')}</Label>
+                  <Input type="number" min={1000} step={1000} value={editing.timeoutMs} onChange={(e) => setEditing({ ...editing, timeoutMs: Number(e.target.value) })} />
+                </div>
+              </div>
+              <div className="flex items-center gap-6">
+                <label className="flex items-center gap-2 text-sm">
+                  <Switch checked={editing.enabled} onCheckedChange={(v) => setEditing({ ...editing, enabled: v })} />
+                  {t('enabled')}
+                </label>
+                <label className="flex items-center gap-2 text-sm">
+                  <Switch checked={editing.isDefault} onCheckedChange={(v) => setEditing({ ...editing, isDefault: v })} />
+                  {t('isDefault')}
+                </label>
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                {(['easy', 'normal', 'hard'] as const).map((d) => (
+                  <div key={d} className="grid gap-2">
+                    <Label>{t('prompts')} · {d}</Label>
+                    <Textarea rows={6} value={editing.prompts[d]} onChange={(e) => setPrompt(d, e.target.value)} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setEditing(null)}>{t('cancel')}</Button>
+            <Button onClick={() => void save()}>{t('save')}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

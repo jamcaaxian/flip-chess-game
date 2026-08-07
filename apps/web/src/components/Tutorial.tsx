@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { ArrowLeft, CheckCircle2, ChevronRight, Circle, Medal, Star } from 'lucide-react';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@flip/ui';
 import { useI18n } from '../i18n';
 import { useSettings } from '../store/settings';
 import { track } from '../api/client';
@@ -23,8 +25,8 @@ function ExploreLesson({ onDone }: { onDone: () => void }) {
   const { t } = useI18n();
   const [found, setFound] = useState<Pos[]>([]);
   const extra = useMemo(() => {
-    const map: Record<string, string> = { '4,4': 'var(--flip-highlight-predict)' };
-    for (const p of found) map[`${p.x},${p.y}`] = 'var(--flip-highlight-select)';
+    const map: Record<string, string> = { '4,4': 'var(--flip-highlight-select)' };
+    for (const p of found) map[`${p.x},${p.y}`] = 'var(--flip-highlight-predict)';
     return map;
   }, [found]);
 
@@ -41,14 +43,13 @@ function ExploreLesson({ onDone }: { onDone: () => void }) {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
-      <Board state={EMPTY_STATE} highlights={{ extra }} onCellClick={click} />
-      <div className="panel" style={{ maxWidth: 420, textAlign: 'center' }}>
+    <div className="flex flex-col items-center gap-3">
+      <Card className="w-fit border-border/60 p-4 shadow-lg">
+        <Board state={EMPTY_STATE} highlights={{ extra }} onCellClick={click} />
+      </Card>
+      <div className="flex items-center gap-2 text-sm text-muted-foreground">
         {t('tL0Obj')}
-        <br />
-        <b>
-          {found.length} / 6
-        </b>
+        <Badge variant="brand">{found.length} / 6</Badge>
       </div>
     </div>
   );
@@ -78,40 +79,74 @@ export default function Tutorial() {
   /* ---- 菜单 ---- */
   if (view === 'menu') {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: 24 }}>
-        <button className="secondary" onClick={() => go('home')}>{t('back')}</button>
-        <h2>{t('tutorialMenu')}</h2>
-
-        <div className="panel" style={{ minWidth: 300 }}>
-          <h3>{t('tutorialIntro')}</h3>
-          {lessons.map((l, i) => {
-            const done = tutorial.units.includes(l.id);
-            return (
-              <div key={l.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: 6 }}>
-                <span style={{ width: 24 }}>{done ? '✅' : '○'}</span>
-                <button className="secondary" style={{ flex: 1, textAlign: 'left' }} onClick={() => { setLessonIndex(i); setView('lesson'); }}>
-                  {t(l.titleKey as never)}
-                </button>
-              </div>
-            );
-          })}
+      <div className="flex w-full max-w-xl flex-col items-center gap-4 px-4 py-8">
+        <div className="flex w-full items-center gap-2">
+          <Button variant="outline" size="icon" onClick={() => go('home')} aria-label={t('back')}>
+            <ArrowLeft className="size-4" />
+          </Button>
+          <h2 className="text-xl font-bold">{t('tutorialMenu')}</h2>
         </div>
 
-        <div className="panel" style={{ minWidth: 300 }}>
-          <h3>{t('tC1Title')}…</h3>
-          {CHALLENGE_CARDS.map((c, i) => {
-            const best = tutorial.challengeBest[c.id];
-            return (
-              <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: 6 }}>
-                <span style={{ width: 28 }}>🏆</span>
-                <button className="secondary" style={{ flex: 1, textAlign: 'left' }} onClick={() => { setChallengeIndex(i); setView('challenge'); }}>
-                  {t(c.titleKey)}
+        <Card className="w-full shadow-md">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Circle className="size-4 text-amber-500" />
+              {t('tutorialIntro')}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-1">
+            {lessons.map((l, i) => {
+              const done = tutorial.units.includes(l.id);
+              return (
+                <button
+                  key={l.id}
+                  className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-muted/60"
+                  onClick={() => {
+                    setLessonIndex(i);
+                    setView('lesson');
+                  }}
+                >
+                  {done ? (
+                    <CheckCircle2 className="size-5 text-emerald-500" />
+                  ) : (
+                    <Circle className="size-5 text-muted-foreground/40" />
+                  )}
+                  <span className="flex-1 font-medium">{t(l.titleKey as never)}</span>
+                  <ChevronRight className="size-4 text-muted-foreground" />
                 </button>
-                {best !== undefined && <span className="status-badge">{t('bestSteps')}: {best}</span>}
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </CardContent>
+        </Card>
+
+        <Card className="w-full shadow-md">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Medal className="size-4 text-amber-500" />
+              {t('challengeCards')}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-1">
+            {CHALLENGE_CARDS.map((c, i) => {
+              const best = tutorial.challengeBest[c.id];
+              return (
+                <button
+                  key={c.id}
+                  className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-muted/60"
+                  onClick={() => {
+                    setChallengeIndex(i);
+                    setView('challenge');
+                  }}
+                >
+                  <Star className="size-5 text-amber-400" />
+                  <span className="flex-1 font-medium">{t(c.titleKey)}</span>
+                  {best !== undefined && <Badge variant="outline">{t('bestSteps')}: {best}</Badge>}
+                  <ChevronRight className="size-4 text-muted-foreground" />
+                </button>
+              );
+            })}
+          </CardContent>
+        </Card>
       </div>
     );
   }
@@ -121,31 +156,38 @@ export default function Tutorial() {
     const lesson = lessons[lessonIndex]!;
     const isL0 = lesson.id === 'L0';
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, padding: 16 }}>
-        <div className="board-toolbar">
-          <button className="secondary" onClick={() => setView('menu')}>{t('tutorialBack')}</button>
-          <h3 style={{ margin: 0 }}>{t(lesson.titleKey as never)}</h3>
+      <div className="flex w-full flex-col items-center gap-3 px-4 py-6">
+        <div className="flex w-full max-w-xl items-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => setView('menu')}>
+            <ArrowLeft className="size-4" />
+            {t('tutorialBack')}
+          </Button>
+          <h3 className="flex-1 text-lg font-semibold">{t(lesson.titleKey as never)}</h3>
           {!isL0 && lesson.puzzle && (
-            <button className="secondary" onClick={() => setLessonIndex((i) => (i + 1) % lessons.length)}>
+            <Button variant="ghost" size="sm" onClick={() => setLessonIndex((i) => (i + 1) % lessons.length)}>
               {t('nextLesson')}
-            </button>
+            </Button>
           )}
         </div>
+        {!isL0 && lesson.puzzle && (
+          <div className="w-full max-w-xl">
+            <div className="mb-3 rounded-lg border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
+              {t(lesson.puzzle.objectiveKey)}
+            </div>
+          </div>
+        )}
         {isL0 ? (
           <ExploreLesson onDone={() => onLessonComplete('L0')} />
         ) : lesson.puzzle ? (
-          <>
-            <div className="panel" style={{ maxWidth: 460, textAlign: 'center' }}>{t(lesson.puzzle.objectiveKey)}</div>
-            <PuzzleBoard
-              key={lesson.puzzle.id}
-              puzzle={lesson.puzzle}
-              onComplete={(steps) => {
-                onLessonComplete(lesson.id);
-                track('tutorial_done', { unit: lesson.id, steps });
-              }}
-              showHints={lesson.id !== 'L6'}
-            />
-          </>
+          <PuzzleBoard
+            key={lesson.puzzle.id}
+            puzzle={lesson.puzzle}
+            onComplete={(steps) => {
+              onLessonComplete(lesson.id);
+              track('tutorial_done', { unit: lesson.id, steps });
+            }}
+            showHints={lesson.id !== 'L6'}
+          />
         ) : null}
       </div>
     );
@@ -155,15 +197,20 @@ export default function Tutorial() {
   const card = CHALLENGE_CARDS[challengeIndex]!;
   const best = tutorial.challengeBest[card.id];
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, padding: 16 }}>
-      <div className="board-toolbar">
-        <button className="secondary" onClick={() => setView('menu')}>{t('tutorialBack')}</button>
-        <h3 style={{ margin: 0 }}>{t(card.titleKey)}</h3>
-        {best !== undefined && (
-          <span className="status-badge">{t('bestSteps')}: {best}</span>
-        )}
+    <div className="flex w-full flex-col items-center gap-3 px-4 py-6">
+      <div className="flex w-full max-w-xl items-center gap-2">
+        <Button variant="outline" size="sm" onClick={() => setView('menu')}>
+          <ArrowLeft className="size-4" />
+          {t('tutorialBack')}
+        </Button>
+        <h3 className="flex-1 text-lg font-semibold">{t(card.titleKey)}</h3>
+        {best !== undefined && <Badge variant="brand">{t('bestSteps')}: {best}</Badge>}
       </div>
-      <div className="panel" style={{ maxWidth: 460, textAlign: 'center' }}>{t(card.objectiveKey)}</div>
+      <div className="w-full max-w-xl">
+        <div className="mb-3 rounded-lg border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
+          {t(card.objectiveKey)}
+        </div>
+      </div>
       <PuzzleBoard
         key={`${card.id}-${challengeIndex}`}
         puzzle={card}

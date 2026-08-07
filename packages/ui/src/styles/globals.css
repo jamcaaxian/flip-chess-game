@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * FLIP 设计令牌（shadcn/ui 风格，Tailwind v4）
+ * 基础：暖石色中性（stone） + 琥珀强调色（amber）——呼应"阴阳"品牌与原有暖色
+ * 两种主题：:root（浅色） / .dark（深色）
+ */
+:root {
+  --background: oklch(0.985 0.004 80);
+  --foreground: oklch(0.21 0.018 60);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.018 60);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.018 60);
+  --primary: oklch(0.25 0.02 60);
+  --primary-foreground: oklch(0.98 0.004 80);
+  --secondary: oklch(0.935 0.01 70);
+  --secondary-foreground: oklch(0.25 0.02 60);
+  --muted: oklch(0.945 0.008 75);
+  --muted-foreground: oklch(0.51 0.02 60);
+  --accent: oklch(0.92 0.025 60);
+  --accent-foreground: oklch(0.3 0.03 55);
+  --destructive: oklch(0.577 0.245 27.3);
+  --destructive-foreground: oklch(0.985 0.005 20);
+  --border: oklch(0.905 0.01 70);
+  --input: oklch(0.885 0.012 70);
+  --ring: oklch(0.72 0.12 55);
+  --radius: 0.75rem;
+
+  /* 棋盘 */
+  --flip-hex: oklch(0.905 0.018 70);
+  --flip-hex-edge: oklch(0.78 0.028 62);
+  --flip-land: oklch(0.82 0.1 55);
+  --flip-black: oklch(0.21 0.018 60);
+  --flip-white: oklch(0.975 0.004 80);
+  --flip-highlight-select: oklch(0.62 0.14 55);
+  --flip-highlight-predict: oklch(0.75 0.12 55 / 0.55);
+  --flip-highlight-move-from: oklch(0.55 0.15 55);
+  --flip-highlight-move-to: oklch(0.65 0.16 150);
+  --flip-highlight-cursor: oklch(0.55 0.14 250);
+  --flip-piece-stroke-black: oklch(1 0 0);
+  --flip-piece-stroke-white: oklch(0.25 0.02 60);
+}
+
+.dark {
+  --background: oklch(0.145 0.004 60);
+  --foreground: oklch(0.93 0.008 75);
+  --card: oklch(0.185 0.005 60);
+  --card-foreground: oklch(0.93 0.008 75);
+  --popover: oklch(0.19 0.005 60);
+  --popover-foreground: oklch(0.93 0.008 75);
+  --primary: oklch(0.93 0.008 75);
+  --primary-foreground: oklch(0.22 0.015 60);
+  --secondary: oklch(0.25 0.008 60);
+  --secondary-foreground: oklch(0.93 0.008 75);
+  --muted: oklch(0.25 0.008 60);
+  --muted-foreground: oklch(0.67 0.015 70);
+  --accent: oklch(0.3 0.03 55);
+  --accent-foreground: oklch(0.95 0.02 60);
+  --destructive: oklch(0.704 0.191 22.2);
+  --destructive-foreground: oklch(0.98 0.005 20);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.72 0.12 55);
+
+  /* 棋盘（深色：黑方棋子转浅灰以在深底可见） */
+  --flip-hex: oklch(0.255 0.008 60);
+  --flip-hex-edge: oklch(0.36 0.02 58);
+  --flip-land: oklch(0.5 0.1 55);
+  --flip-black: oklch(0.72 0.01 60);
+  --flip-white: oklch(0.97 0.004 70);
+  --flip-highlight-select: oklch(0.75 0.13 55);
+  --flip-highlight-predict: oklch(0.78 0.12 55 / 0.5);
+  --flip-highlight-move-from: oklch(0.68 0.14 55);
+  --flip-highlight-move-to: oklch(0.7 0.14 150);
+  --flip-highlight-cursor: oklch(0.62 0.13 250);
+  --flip-piece-stroke-black: oklch(0.25 0.02 60);
+  --flip-piece-stroke-white: oklch(0.9 0.01 70);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family:
+      'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+      'PingFang SC', 'Microsoft YaHei', sans-serif;
+  }
+}

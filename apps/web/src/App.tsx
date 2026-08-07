@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { TooltipProvider } from '@flip/ui';
 import Home from './components/Home';
 import LocalGame from './components/LocalGame';
 import AiGame from './components/AiGame';
@@ -27,12 +28,14 @@ export default function App() {
   }, []);
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-      {route === 'home' && <Home />}
-      {route === 'local' && <LocalGame />}
-      {route === 'ai' && <AiGame />}
-      {route === 'online' && <OnlineGame />}
-      {route === 'tutorial' && <Tutorial />}
-    </div>
+    <TooltipProvider>
+      <div className="flex min-h-screen w-full flex-col items-center">
+        {route === 'home' && <Home />}
+        {route === 'local' && <LocalGame />}
+        {route === 'ai' && <AiGame />}
+        {route === 'online' && <OnlineGame />}
+        {route === 'tutorial' && <Tutorial />}
+      </div>
+    </TooltipProvider>
   );
 }

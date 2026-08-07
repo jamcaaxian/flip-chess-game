@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { Globe, LogIn, SendHorizonal } from 'lucide-react';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Input, Label } from '@flip/ui';
 import { useI18n } from '../i18n';
 import { useGame } from '../store/game';
 import { track } from '../api/client';
@@ -143,27 +145,39 @@ export default function OnlineGame() {
   };
 
   if (mode !== 'online') {
-    // 未初始化则回到首页（正常流程从 Home 进入）
     return null;
   }
 
   if (!joined) {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: 32 }}>
-        <button className="secondary" onClick={() => (location.hash = '/home')}>{t('back')}</button>
-        <div className="panel" style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 300 }}>
-          <h3>{t('modeOnline')}</h3>
-          <label>
-            {t('room')}
-            <input value={room} onChange={(e) => setRoom(e.target.value)} style={{ width: '100%', padding: 6, marginTop: 4 }} />
-          </label>
-          <label>
-            {t('nickname')}
-            <input value={nickname} onChange={(e) => setNickname(e.target.value)} style={{ width: '100%', padding: 6, marginTop: 4 }} />
-          </label>
-          <button onClick={connect} disabled={!room.trim()}>{t('connect')}</button>
-          {status && <div className="status-badge">{status}</div>}
-        </div>
+      <div className="flex min-h-screen w-full items-center justify-center px-4">
+        <Card className="w-full max-w-sm shadow-xl">
+          <CardHeader className="items-center text-center">
+            <div className="mb-2 flex size-12 items-center justify-center rounded-full bg-linear-to-br from-emerald-400 to-teal-500 text-white shadow-md">
+              <Globe className="size-6" />
+            </div>
+            <CardTitle>{t('modeOnline')}</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-4">
+            <div className="grid gap-2">
+              <Label htmlFor="room">{t('room')}</Label>
+              <Input id="room" value={room} onChange={(e) => setRoom(e.target.value)} placeholder="room-123" />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="nickname">{t('nickname')}</Label>
+              <Input id="nickname" value={nickname} onChange={(e) => setNickname(e.target.value)} placeholder={t('nickname')} />
+            </div>
+            {status && (
+              <Badge variant={connected ? 'success' : 'outline'} className="justify-center py-1">
+                {status}
+              </Badge>
+            )}
+            <Button variant="brand" onClick={connect} disabled={!room.trim()}>
+              <LogIn className="size-4" />
+              {t('connect')}
+            </Button>
+          </CardContent>
+        </Card>
       </div>
     );
   }
@@ -173,16 +187,18 @@ export default function OnlineGame() {
       onCellClick={handleCellClick}
       roomId={room.trim()}
       footer={
-        <div className="panel" style={{ width: 'min(520px, 92vw)' }}>
-          <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
-            <span className="status-badge" style={{ background: myColor === 'black' ? '#1a1a1a' : '#fff', color: myColor === 'black' ? '#fff' : '#000' }}>
-              {myColor === 'black' ? t('black') : t('white')}
-            </span>
-            <span className="status-badge">{connected ? t('connected') : t('disconnected')}</span>
-            <span className="status-badge" style={{ flex: 1, textAlign: 'left' }}>{status}</span>
-          </div>
-          <ChatBox chat={chat} onSend={sendChat} placeholder={t('chatPlaceholder')} />
-        </div>
+        <Card className="w-full max-w-xl shadow-md">
+          <CardContent className="grid gap-3 p-4">
+            <div className="flex items-center gap-2">
+              <Badge variant="outline" className={myColor === 'black' ? 'bg-stone-800 text-stone-50' : 'bg-stone-100 text-stone-900'}>
+                {myColor === 'black' ? t('black') : t('white')}
+              </Badge>
+              <Badge variant={connected ? 'success' : 'outline'}>{connected ? t('connected') : t('disconnected')}</Badge>
+              <span className="flex-1 truncate text-xs text-muted-foreground">{status}</span>
+            </div>
+            <ChatBox chat={chat} onSend={sendChat} placeholder={t('chatPlaceholder')} />
+          </CardContent>
+        </Card>
       }
     />
   );
@@ -206,9 +222,19 @@ function ChatBox({
 
   return (
     <div>
-      <div ref={ref} style={{ maxHeight: 140, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 4, marginBottom: 8 }}>
+      <div
+        ref={ref}
+        className="flex max-h-36 flex-col gap-1.5 overflow-auto rounded-lg border bg-muted/30 p-2"
+      >
         {chat.map((m) => (
-          <div key={m.id} style={{ alignSelf: m.self ? 'flex-end' : 'flex-start', background: m.server ? 'rgba(0,0,0,0.08)' : m.self ? 'var(--flip-highlight-select)' : 'rgba(51,136,255,0.25)', padding: '4px 10px', borderRadius: 12, maxWidth: '85%', fontSize: 14 }}>
+          <div
+            key={m.id}
+            className={[
+              'max-w-[85%] rounded-lg px-2.5 py-1 text-sm',
+              m.self ? 'self-end bg-primary text-primary-foreground' : 'self-start bg-secondary text-secondary-foreground',
+              m.server && 'self-center bg-muted text-muted-foreground',
+            ].join(' ')}
+          >
             {m.server && <b>{t('server')}: </b>}
             {!m.server && <b>{m.self ? t('me') : t('opponent')}: </b>}
             {m.text}
@@ -221,15 +247,12 @@ function ChatBox({
           onSend(text);
           setText('');
         }}
-        style={{ display: 'flex', gap: 6 }}
+        className="mt-2 flex gap-2"
       >
-        <input
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder={placeholder}
-          style={{ flex: 1, padding: 6, borderRadius: 8, border: '1px solid var(--flip-panel-border)' }}
-        />
-        <button type="submit">{t('send')}</button>
+        <Input value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder} />
+        <Button type="submit" size="icon" aria-label={t('send')}>
+          <SendHorizonal className="size-4" />
+        </Button>
       </form>
     </div>
   );

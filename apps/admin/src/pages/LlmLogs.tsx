@@ -1,4 +1,22 @@
 import { useCallback, useEffect, useState } from 'react';
+import { ChevronLeft, ChevronRight, Eye, RefreshCw } from 'lucide-react';
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@flip/ui';
 import { useI18n } from '../i18n';
 import { api, AuthError } from '../api';
 
@@ -19,13 +37,19 @@ interface LogRow {
 }
 
 const PAGE = 20;
-const STATUS_LABEL: Record<string, string> = { success: 'success', invalid_move: 'invalid_move', timeout: 'timeout', error: 'error' };
+
+function StatusBadge({ status }: { status: string }) {
+  const { t } = useI18n();
+  const variant =
+    status === 'success' ? 'success' : status === 'invalid_move' ? 'outline' : 'destructive';
+  const label = status === 'success' ? t('success') : status === 'invalid_move' ? t('invalid_move') : status === 'timeout' ? t('timeout') : t('error');
+  return <Badge variant={variant}>{label}</Badge>;
+}
 
 export default function LlmLogs() {
   const { t } = useI18n();
   const [logs, setLogs] = useState<LogRow[]>([]);
   const [offset, setOffset] = useState(0);
-  const [total, setTotal] = useState(0);
   const [detail, setDetail] = useState<LogRow | null>(null);
 
   const load = useCallback(async (off: number) => {
@@ -42,94 +66,98 @@ export default function LlmLogs() {
     void load(0);
   }, [load]);
 
-  const statusBadge = (s: string) => (
-    <span className={`badge ${s === 'success' ? 'ok' : s === 'invalid_move' ? '' : 'bad'}`}>
-      {t((STATUS_LABEL[s] as never) ?? s)}
-    </span>
-  );
-
   return (
-    <>
-      <div className="row">
-        <h2 style={{ margin: 0 }}>{t('llmLogsTitle')} ({total})</h2>
-        <button className="secondary" onClick={() => void load(offset)}>{t('refresh')}</button>
-      </div>
-      <div className="panel">
-        {logs.length === 0 ? (
-          <div style={{ opacity: 0.7 }}>{t('llmLogsEmpty')}</div>
-        ) : (
-          <table className="data">
-            <thead>
-              <tr>
-                <th>{t('provider')}</th>
-                <th>{t('model')}</th>
-                <th>{t('difficulty')}</th>
-                <th>{t('status')}</th>
-                <th>{t('latency')}</th>
-                <th>{t('tokens')}</th>
-                <th>{t('ts')}</th>
-                <th>{t('viewPrompt')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {logs.map((l) => (
-                <tr key={l.id}>
-                  <td>{l.provider}</td>
-                  <td>{l.model}</td>
-                  <td>{l.difficulty ?? '—'}</td>
-                  <td>{statusBadge(l.status)}</td>
-                  <td>{l.latency_ms}ms</td>
-                  <td>{l.prompt_tokens}/{l.completion_tokens}</td>
-                  <td>{new Date(l.ts).toLocaleString()}</td>
-                  <td>
-                    <button className="secondary" onClick={() => setDetail(l)}>
-                      {t('viewPrompt')}
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
-      <div className="row">
-        <button className="secondary" disabled={offset === 0} onClick={() => void load(Math.max(0, offset - PAGE))}>
-          ←
-        </button>
-        <button className="secondary" disabled={logs.length < PAGE} onClick={() => void load(offset + PAGE)}>
-          →
-        </button>
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold">{t('llmLogsTitle')}</h2>
+          <p className="text-sm text-muted-foreground">{t('brand')}</p>
+        </div>
+        <Button variant="outline" size="sm" onClick={() => void load(offset)}>
+          <RefreshCw className="size-4" />
+          {t('refresh')}
+        </Button>
       </div>
 
-      {detail && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 10 }}>
-          <div className="panel" style={{ width: 'min(760px, 94vw)', maxHeight: '88vh', overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <div className="row">
-              <h3 style={{ margin: 0 }}>{detail.id}</h3>
-              {statusBadge(detail.status)}
-              <span className="badge">{detail.latency_ms}ms</span>
-            </div>
-            <div style={{ fontSize: 13, opacity: 0.7 }}>
-              {detail.provider} · {detail.model} · {detail.difficulty ?? '—'} · {detail.prompt_version} · game {detail.game_id ?? '—'}
+      <Card>
+        <CardContent className="p-0">
+          {logs.length === 0 ? (
+            <div className="p-8 text-center text-sm text-muted-foreground">{t('llmLogsEmpty')}</div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t('provider')}</TableHead>
+                  <TableHead>{t('model')}</TableHead>
+                  <TableHead>{t('difficulty')}</TableHead>
+                  <TableHead>{t('status')}</TableHead>
+                  <TableHead>{t('latency')}</TableHead>
+                  <TableHead>{t('tokens')}</TableHead>
+                  <TableHead>{t('ts')}</TableHead>
+                  <TableHead></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {logs.map((l) => (
+                  <TableRow key={l.id}>
+                    <TableCell>{l.provider}</TableCell>
+                    <TableCell>{l.model}</TableCell>
+                    <TableCell>{l.difficulty ?? '—'}</TableCell>
+                    <TableCell><StatusBadge status={l.status} /></TableCell>
+                    <TableCell>{l.latency_ms}ms</TableCell>
+                    <TableCell>{l.prompt_tokens}/{l.completion_tokens}</TableCell>
+                    <TableCell>{new Date(l.ts).toLocaleString()}</TableCell>
+                    <TableCell>
+                      <Button variant="ghost" size="icon" onClick={() => setDetail(l)} aria-label={t('viewPrompt')}>
+                        <Eye className="size-4" />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+
+      <div className="flex items-center justify-center gap-2">
+        <Button variant="outline" size="icon" disabled={offset === 0} onClick={() => void load(Math.max(0, offset - PAGE))}>
+          <ChevronLeft className="size-4" />
+        </Button>
+        <span className="text-sm text-muted-foreground">{offset / PAGE + 1}</span>
+        <Button variant="outline" size="icon" disabled={logs.length < PAGE} onClick={() => void load(offset + PAGE)}>
+          <ChevronRight className="size-4" />
+        </Button>
+      </div>
+
+      {/* 详情弹窗 */}
+      <Dialog open={!!detail} onOpenChange={(o) => !o && setDetail(null)}>
+        <DialogContent className="sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="break-all font-mono text-sm">{detail?.id}</DialogTitle>
+            <DialogDescription>
+              {detail && (
+                <span className="flex flex-wrap gap-1.5">
+                  <StatusBadge status={detail.status} />
+                  <Badge variant="outline">{detail.latency_ms}ms</Badge>
+                  <Badge variant="outline">{detail.provider} · {detail.model} · {detail.difficulty ?? '—'}</Badge>
+                  <Badge variant="outline">game {detail.game_id ?? '—'}</Badge>
+                </span>
+              )}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4">
+            <div>
+              <div className="mb-1 text-sm font-medium">Prompt</div>
+              <pre className="max-h-64 overflow-auto whitespace-pre-wrap rounded-lg bg-muted/50 p-3 text-xs">{detail?.prompt}</pre>
             </div>
             <div>
-              <b>Prompt</b>
-              <pre style={{ whiteSpace: 'pre-wrap', background: 'rgba(0,0,0,0.05)', padding: 10, borderRadius: 8, fontSize: 12, maxHeight: 260, overflow: 'auto' }}>
-                {detail.prompt}
-              </pre>
-            </div>
-            <div>
-              <b>Response</b>
-              <pre style={{ whiteSpace: 'pre-wrap', background: 'rgba(0,0,0,0.05)', padding: 10, borderRadius: 8, fontSize: 12, maxHeight: 260, overflow: 'auto' }}>
-                {detail.response ?? '—'}
-              </pre>
-            </div>
-            <div className="row">
-              <button onClick={() => setDetail(null)}>{t('close' as never)}</button>
+              <div className="mb-1 text-sm font-medium">Response</div>
+              <pre className="max-h-64 overflow-auto whitespace-pre-wrap rounded-lg bg-muted/50 p-3 text-xs">{detail?.response ?? '—'}</pre>
             </div>
           </div>
-        </div>
-      )}
-    </>
+        </DialogContent>
+      </Dialog>
+    </div>
   );
 }

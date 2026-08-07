@@ -1,4 +1,16 @@
 import { useEffect, type ReactNode } from 'react';
+import { ArrowLeft, Play, Trophy } from 'lucide-react';
+import {
+  Button,
+  Card,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  ThemeToggle,
+} from '@flip/ui';
 import { useI18n } from '../i18n';
 import { useGame } from '../store/game';
 import { track, reportGame } from '../api/client';
@@ -72,20 +84,55 @@ export default function GameScreen({
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: 16, width: '100%' }}>
-      <div className="board-toolbar">
-        <button className="secondary" onClick={() => go('home')}>{t('back')}</button>
+    <div className="flex w-full flex-col items-center gap-4 px-4 py-6">
+      {/* 顶部操作区 */}
+      <div className="flex w-full max-w-xl items-center gap-2">
+        <Button variant="outline" size="icon" onClick={() => go('home')} aria-label={t('back')}>
+          <ArrowLeft className="size-4" />
+        </Button>
         <StatusBar turn={state.turn} thinking={thinking} winner={winner} mode={mode ?? ''} />
-        {winner && <button onClick={replay}>{t('playAgain')}</button>}
+        <div className="flex-1" />
+        <ThemeToggle labels={{ light: t('themeLight'), dark: t('themeDark'), system: t('themeSystem') }} />
       </div>
-      <Board
-        state={state}
-        highlights={{ selected, validMoves, moveFrom, moveTo, cursor }}
-        onCellClick={effectiveClick}
-        disabled={!!winner || thinking}
-      />
+
+      {/* 棋盘 */}
+      <Card className="w-fit border-border/60 p-4 shadow-lg">
+        <Board
+          state={state}
+          highlights={{ selected, validMoves, moveFrom, moveTo, cursor }}
+          onCellClick={effectiveClick}
+          disabled={!!winner || thinking}
+        />
+      </Card>
+
       <RecordBar />
       {footer}
+
+      {/* 胜负弹窗 */}
+      <Dialog open={!!winner} onOpenChange={() => undefined}>
+        <DialogContent showCloseButton={false} className="sm:max-w-sm">
+          <DialogHeader className="items-center text-center">
+            <div className="mb-2 flex size-14 items-center justify-center rounded-full bg-linear-to-br from-amber-400 to-orange-500 text-white shadow-lg">
+              <Trophy className="size-7" />
+            </div>
+            <DialogTitle className="text-xl">
+              {winner === 'black' ? t('blackWins') : winner === 'white' ? t('whiteWins') : t('draw')}
+            </DialogTitle>
+            <DialogDescription>
+              {t('moveCount')}: {record.length}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="sm:justify-center">
+            <Button variant="outline" onClick={() => go('home')}>
+              {t('back')}
+            </Button>
+            <Button variant="brand" onClick={replay}>
+              <Play className="size-4" />
+              {t('playAgain')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

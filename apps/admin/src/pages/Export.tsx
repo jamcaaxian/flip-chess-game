@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Database, Download, Loader2 } from 'lucide-react';
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@flip/ui';
 import { useI18n } from '../i18n';
 import { downloadExport, AuthError } from '../api';
 
@@ -22,20 +24,35 @@ export default function ExportPage() {
   };
 
   return (
-    <div className="panel" style={{ maxWidth: 640, display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <h2 style={{ margin: 0 }}>{t('exportTitle')}</h2>
-      <p style={{ opacity: 0.75, margin: 0 }}>{t('exportHint')}</p>
-      <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        {t('exportType')}
-        <select value={type} onChange={(e) => setType(e.target.value as 'games' | 'llm-logs')}>
-          <option value="games">{t('exportGames')}</option>
-          <option value="llm-logs">{t('exportLlm')}</option>
-        </select>
-      </label>
-      {error && <span className="badge bad">{error}</span>}
-      <button onClick={() => void doExport()} disabled={busy}>
-        {busy ? t('exporting') : t('download')}
-      </button>
+    <div className="mx-auto max-w-lg">
+      <Card className="shadow-lg">
+        <CardHeader className="items-center text-center">
+          <div className="mb-2 flex size-12 items-center justify-center rounded-full bg-linear-to-br from-emerald-400 to-teal-500 text-white shadow-md">
+            <Database className="size-6" />
+          </div>
+          <CardTitle>{t('exportTitle')}</CardTitle>
+          <CardDescription>{t('exportHint')}</CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-4">
+          <div className="grid gap-2">
+            <Label>{t('exportType')}</Label>
+            <Select value={type} onValueChange={(v) => setType(v as 'games' | 'llm-logs')}>
+              <SelectTrigger className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="games">{t('exportGames')}</SelectItem>
+                <SelectItem value="llm-logs">{t('exportLlm')}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          {error && <div className="text-sm text-destructive">{error}</div>}
+          <Button onClick={() => void doExport()} disabled={busy}>
+            {busy ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
+            {busy ? t('exporting') : t('download')}
+          </Button>
+        </CardContent>
+      </Card>
     </div>
   );
 }

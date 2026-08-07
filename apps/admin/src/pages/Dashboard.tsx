@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { Gauge, RefreshCw } from 'lucide-react';
+import { Button, Card, CardContent, CardHeader, CardTitle, Badge } from '@flip/ui';
 import { useI18n } from '../i18n';
 import { api, AuthError } from '../api';
 
@@ -8,17 +10,17 @@ interface Stats {
   telemetry?: Array<{ event_type: string; n: number }>;
 }
 
-function Bar({ label, value, max, color }: { label: string; value: number; max: number; color?: string }) {
+function Bar({ label, value, max }: { label: string; value: number; max: number }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-      <span style={{ width: 110, fontSize: 13 }}>{label}</span>
-      <div style={{ flex: 1, background: 'rgba(0,0,0,0.06)', borderRadius: 4, height: 16 }}>
+    <div className="flex items-center gap-3">
+      <span className="w-28 shrink-0 truncate text-sm">{label}</span>
+      <div className="h-4 flex-1 overflow-hidden rounded bg-muted">
         <div
-          className="bar"
-          style={{ width: `${max > 0 ? Math.max(2, (value / max) * 100) : 0}%`, height: 16, background: color ?? undefined }}
+          className="h-4 rounded bg-linear-to-r from-amber-500 to-orange-500"
+          style={{ width: `${max > 0 ? Math.max(3, (value / max) * 100) : 0}%` }}
         />
       </div>
-      <span style={{ width: 40, textAlign: 'right', fontSize: 13 }}>{value}</span>
+      <span className="w-8 text-right text-sm font-medium">{value}</span>
     </div>
   );
 }
@@ -58,52 +60,73 @@ export default function Dashboard() {
   const winnerLabel = (w: string | null | undefined) =>
     w === 'black' ? t('black') : w === 'white' ? t('white') : w === 'draw' ? t('draw') : t('none');
 
+  const statCards = [
+    { label: t('statGames'), value: g?.total ?? 0 },
+    { label: t('statLlmCalls'), value: llm?.total ?? 0 },
+    { label: t('statLlmSuccess'), value: llm?.successRate ? `${llm.successRate}%` : '—' },
+    { label: t('statLlmLatency'), value: llm?.avgLatencyMs != null ? `${llm.avgLatencyMs}ms` : '—' },
+  ];
+
   return (
     <>
-      <div className="row">
-        <h2 style={{ margin: 0 }}>{t('statsTitle')}</h2>
-        <button className="secondary" onClick={() => void load()}>{t('refresh')}</button>
-        {error && <span className="badge bad">{error}</span>}
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold">{t('statsTitle')}</h2>
+          <p className="text-sm text-muted-foreground">{t('brand')}</p>
+        </div>
+        <Button variant="outline" size="sm" onClick={() => void load()}>
+          <RefreshCw className="size-4" />
+          {t('refresh')}
+        </Button>
       </div>
 
-      <div className="row">
-        <div className="panel" style={{ flex: 1, minWidth: 160 }}>
-          <div style={{ fontSize: 30, fontWeight: 700 }}>{g?.total ?? '—'}</div>
-          <div style={{ opacity: 0.7 }}>{t('statGames')}</div>
-        </div>
-        <div className="panel" style={{ flex: 1, minWidth: 160 }}>
-          <div style={{ fontSize: 30, fontWeight: 700 }}>{llm?.total ?? '—'}</div>
-          <div style={{ opacity: 0.7 }}>{t('statLlmCalls')}</div>
-        </div>
-        <div className="panel" style={{ flex: 1, minWidth: 160 }}>
-          <div style={{ fontSize: 30, fontWeight: 700 }}>{llm?.successRate ? `${llm.successRate}%` : '—'}</div>
-          <div style={{ opacity: 0.7 }}>{t('statLlmSuccess')}</div>
-        </div>
-        <div className="panel" style={{ flex: 1, minWidth: 160 }}>
-          <div style={{ fontSize: 30, fontWeight: 700 }}>{llm?.avgLatencyMs != null ? `${llm.avgLatencyMs}ms` : '—'}</div>
-          <div style={{ opacity: 0.7 }}>{t('statLlmLatency')}</div>
-        </div>
+      {error && <Badge variant="destructive">{error}</Badge>}
+
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {statCards.map((c) => (
+          <Card key={c.label}>
+            <CardContent className="p-5">
+              <div className="text-2xl font-bold">{c.value}</div>
+              <div className="mt-1 text-sm text-muted-foreground">{c.label}</div>
+            </CardContent>
+          </Card>
+        ))}
       </div>
 
-      <div className="row" style={{ alignItems: 'flex-start' }}>
-        <div className="panel" style={{ flex: 1 }}>
-          <h3 style={{ marginTop: 0 }}>{t('byMode')}</h3>
-          {byMode.length === 0 ? <span style={{ opacity: 0.6 }}>{t('none')}</span> : byMode.map((x) => (
-            <Bar key={x.mode} label={modeLabel(x.mode)} value={x.n} max={maxMode} />
-          ))}
-        </div>
-        <div className="panel" style={{ flex: 1 }}>
-          <h3 style={{ marginTop: 0 }}>{t('byWinner')}</h3>
-          {byWinner.length === 0 ? <span style={{ opacity: 0.6 }}>{t('none')}</span> : byWinner.map((x) => (
-            <Bar key={String(x.winner)} label={winnerLabel(x.winner)} value={x.n} max={maxWinner} />
-          ))}
-        </div>
-        <div className="panel" style={{ flex: 1 }}>
-          <h3 style={{ marginTop: 0 }}>{t('telemetryTypes')}</h3>
-          {telemetry.length === 0 ? <span style={{ opacity: 0.6 }}>{t('none')}</span> : telemetry.map((x) => (
-            <Bar key={x.event_type} label={x.event_type} value={x.n} max={maxTele} color="var(--flip-bg-dark)" />
-          ))}
-        </div>
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Gauge className="size-4 text-amber-500" />
+              {t('byMode')}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {byMode.length === 0 ? <div className="text-sm text-muted-foreground">{t('none')}</div> : byMode.map((x) => <Bar key={x.mode} label={modeLabel(x.mode)} value={x.n} max={maxMode} />)}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Gauge className="size-4 text-amber-500" />
+              {t('byWinner')}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {byWinner.length === 0 ? <div className="text-sm text-muted-foreground">{t('none')}</div> : byWinner.map((x) => <Bar key={String(x.winner)} label={winnerLabel(x.winner)} value={x.n} max={maxWinner} />)}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Gauge className="size-4 text-amber-500" />
+              {t('telemetryTypes')}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {telemetry.length === 0 ? <div className="text-sm text-muted-foreground">{t('none')}</div> : telemetry.map((x) => <Bar key={x.event_type} label={x.event_type} value={x.n} max={maxTele} />)}
+          </CardContent>
+        </Card>
       </div>
     </>
   );

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { BrainCircuit } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { useGame } from '../store/game';
 import { requestAiMove, track } from '../api/client';
@@ -75,8 +76,14 @@ export default function AiGame() {
     <GameScreen
       footer={
         thinking ? (
-          <div className="panel" style={{ maxWidth: 420, textAlign: 'center' }}>
-            {t('aiTurnHint')}
+          <div className="flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-50 px-4 py-2.5 text-sm text-amber-800 dark:bg-amber-900/20 dark:text-amber-200">
+            <BrainCircuit className="size-4 animate-pulse" />
+            <span>{t('aiTurnHint')}</span>
+            <span className="flex gap-1">
+              <span className="size-1.5 animate-bounce rounded-full bg-current [animation-delay:0ms]" />
+              <span className="size-1.5 animate-bounce rounded-full bg-current [animation-delay:150ms]" />
+              <span className="size-1.5 animate-bounce rounded-full bg-current [animation-delay:300ms]" />
+            </span>
           </div>
         ) : null
       }

@@ -1,4 +1,22 @@
 import { useEffect, useState } from 'react';
+import { Activity, RefreshCw } from 'lucide-react';
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@flip/ui';
 import { useI18n } from '../i18n';
 import { api, AuthError } from '../api';
 
@@ -33,46 +51,65 @@ export default function Telemetry() {
   const types = Array.from(new Set(events.map((e) => e.event_type)));
 
   return (
-    <>
-      <div className="row">
-        <h2 style={{ margin: 0 }}>{t('telemetryTitle')} ({events.length})</h2>
-        <select value={filter} onChange={(e) => { setFilter(e.target.value); void load(e.target.value || undefined); }}>
-          <option value="">{t('none')}</option>
-          {types.map((ty) => (
-            <option key={ty} value={ty}>{ty}</option>
-          ))}
-        </select>
-        <button className="secondary" onClick={() => void load(filter || undefined)}>{t('refresh')}</button>
-        {error && <span className="badge bad">{error}</span>}
-      </div>
-      <div className="panel">
-        {events.length === 0 ? (
-          <div style={{ opacity: 0.7 }}>{t('telemetryEmpty')}</div>
-        ) : (
-          <table className="data">
-            <thead>
-              <tr>
-                <th>{t('ts')}</th>
-                <th>event</th>
-                <th>session</th>
-                <th>data</th>
-              </tr>
-            </thead>
-            <tbody>
-              {events.map((e) => (
-                <tr key={e.id}>
-                  <td>{new Date(e.ts).toLocaleString()}</td>
-                  <td><span className="badge">{e.event_type}</span></td>
-                  <td style={{ fontFamily: 'monospace', fontSize: 12 }}>{e.session_id}</td>
-                  <td style={{ fontFamily: 'monospace', fontSize: 12 }}>
-                    {e.data ? JSON.stringify(e.data) : '—'}
-                  </td>
-                </tr>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="text-2xl font-bold">{t('telemetryTitle')}</h2>
+          <p className="text-sm text-muted-foreground">{t('total')}: {events.length}</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Select value={filter} onValueChange={(v) => { setFilter(v === '__all' ? '' : v); void load(v === '__all' ? undefined : v); }}>
+            <SelectTrigger className="w-44">
+              <SelectValue placeholder={t('none')} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__all">{t('none')}</SelectItem>
+              {types.map((ty) => (
+                <SelectItem key={ty} value={ty}>{ty}</SelectItem>
               ))}
-            </tbody>
-          </table>
-        )}
+            </SelectContent>
+          </Select>
+          <Button variant="outline" size="icon" onClick={() => void load(filter || undefined)} aria-label={t('refresh')}>
+            <RefreshCw className="size-4" />
+          </Button>
+        </div>
       </div>
-    </>
+
+      {error && <Badge variant="destructive">{error}</Badge>}
+
+      <Card>
+        <CardContent className="p-0">
+          {events.length === 0 ? (
+            <div className="flex flex-col items-center gap-2 p-10 text-center text-muted-foreground">
+              <Activity className="size-8 opacity-40" />
+              <div className="text-sm">{t('telemetryEmpty')}</div>
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t('ts')}</TableHead>
+                  <TableHead>event</TableHead>
+                  <TableHead>session</TableHead>
+                  <TableHead>data</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {events.map((e) => (
+                  <TableRow key={e.id}>
+                    <TableCell>{new Date(e.ts).toLocaleString()}</TableCell>
+                    <TableCell><Badge variant="outline">{e.event_type}</Badge></TableCell>
+                    <TableCell className="font-mono text-xs">{e.session_id}</TableCell>
+                    <TableCell className="max-w-xs truncate font-mono text-xs">
+                      {e.data ? JSON.stringify(e.data) : '—'}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+    </div>
   );
 }

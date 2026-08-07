@@ -1,5 +1,6 @@
 import type { GameState, Move, Piece, Pos } from '@flip/rules';
 import { boardViewBox, CENTER_CELL, hexCenter, hexCorners, isIsland } from '../lib/hex';
+import { cn } from '@flip/ui';
 
 const R = 1.0; // 六边形外接圆半径（viewBox 单位）
 const PIECE_R = 0.62;
@@ -44,11 +45,7 @@ function cellStroke(pos: Pos, highlights: HighlightState | undefined): string | 
   if (highlights.selected && highlights.selected.x === pos.x && highlights.selected.y === pos.y) {
     return 'var(--flip-highlight-select)';
   }
-  if (
-    highlights.cursor &&
-    highlights.cursor.x === pos.x &&
-    highlights.cursor.y === pos.y
-  ) {
+  if (highlights.cursor && highlights.cursor.x === pos.x && highlights.cursor.y === pos.y) {
     return 'var(--flip-highlight-cursor)';
   }
   if (highlights.validMoves?.some((m) => m.to.x === pos.x && m.to.y === pos.y)) {
@@ -71,13 +68,18 @@ function CellPolygon({
   const c = hexCenter(pos);
   const stroke = cellStroke(pos, highlights);
   const isCenter = pos.x === CENTER_CELL.x && pos.y === CENTER_CELL.y;
+  const isLandCell = isCenter || isIsland(pos);
+  const isMoveMarker =
+    (highlights?.moveFrom && highlights.moveFrom.x === pos.x && highlights.moveFrom.y === pos.y) ||
+    (highlights?.moveTo && highlights.moveTo.x === pos.x && highlights.moveTo.y === pos.y);
   return (
     <polygon
       points={hexCorners(c, R)}
       fill={cellFill(pos)}
-      fillOpacity={isCenter || isIsland(pos) ? 0.9 : 0.55}
+      fillOpacity={isLandCell ? 0.92 : 0.55}
       stroke={stroke ?? 'var(--flip-hex-edge)'}
       strokeWidth={stroke ? 0.35 : 0.12}
+      className={cn(isLandCell && 'land-cell', isMoveMarker && 'move-flash')}
       onClick={
         disabled || !onCellClick
           ? undefined
@@ -99,13 +101,13 @@ function PieceView({ piece }: { piece: Piece }) {
   const black = piece.team === 'black';
   return (
     // 棋子不拦截指针事件，点击穿透到所在格子
-    <g style={{ pointerEvents: 'none' }}>
+    <g style={{ pointerEvents: 'none', filter: 'drop-shadow(0 0.08 0.14 rgb(0 0 0 / 0.35))' }}>
       <circle
         cx={c.x}
         cy={c.y}
         r={PIECE_R}
         fill={black ? 'var(--flip-black)' : 'var(--flip-white)'}
-        stroke={black ? '#fff' : '#222'}
+        stroke={black ? 'var(--flip-piece-stroke-black)' : 'var(--flip-piece-stroke-white)'}
         strokeWidth={0.08}
       />
       {/* 反面：内圈标记 */}
@@ -115,7 +117,7 @@ function PieceView({ piece }: { piece: Piece }) {
           cy={c.y}
           r={PIECE_R * 0.45}
           fill="none"
-          stroke={black ? '#fff' : '#222'}
+          stroke={black ? 'var(--flip-piece-stroke-black)' : 'var(--flip-piece-stroke-white)'}
           strokeWidth={0.1}
         />
       )}
@@ -155,6 +157,7 @@ export default function Board({
       height={vb.height * cellSize}
       role="img"
       aria-label="FLIP 六边形棋盘"
+      className="board-svg max-w-full"
     >
       {/* 岛位 */}
       {cells.map((p) => (

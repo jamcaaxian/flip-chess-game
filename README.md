@@ -8,7 +8,7 @@
 - 自带**管理后台**：AI 配置、统计仪表盘、对局回放、数据导出（训练数据集）
 - 中英双语、键盘/手柄支持、规则引擎可单测
 
-技术栈：React 19 + TypeScript 7 + Vite（游戏端 / 管理后台）、zustand、Cloudflare Workers + Durable Objects + D1 + KV + Static Assets（后端）、Vitest（测试）。
+技术栈：React 19 + TypeScript 7 + Vite（游戏端 / 管理后台）、Tailwind CSS v4 + shadcn/ui（设计系统，支持深色/浅色/系统模式）、zustand、Cloudflare Workers + Durable Objects + D1 + KV + Static Assets（后端）、Vitest（测试）。
 
 ---
 
@@ -154,10 +154,11 @@ npm run deploy:api   # 部署 Worker（含静态托管）
 
 ```
 apps/
-  web/          # 游戏端（Vite + React + TS7）
+  web/          # 游戏端（Vite + React + TS7 + Tailwind/shadcn）
   admin/        # 管理后台（独立 SPA，/admin）
 packages/
   rules/        # 共享规则引擎（纯函数，可单测）
+  ui/           # 设计系统：shadcn/ui 组件 + 主题令牌 + ThemeProvider（明暗/系统）
 workers/
   api/          # Cloudflare Workers 后端（LLM 代理 / DO 房间 / 采集 / 管理 API / 静态托管）
 docs/           # PRD、游戏规则、玩法教程、开发计划（只读）
