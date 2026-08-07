@@ -43,7 +43,14 @@ export default function RecordBar({ onLoad }: { onLoad?: () => void }) {
       <button className="secondary" onClick={load}>
         {t('loadRecord')}
       </button>
-      <button className="secondary" onClick={undo} disabled={record.length === 0}>
+      <button
+        className="secondary"
+        onClick={() => {
+          undo();
+          track('undo');
+        }}
+        disabled={record.length === 0}
+      >
         {t('undo')}
       </button>
       <div className="records-area">{record.join(' → ') || '—'}</div>

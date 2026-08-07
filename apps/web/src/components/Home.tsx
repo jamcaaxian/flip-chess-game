@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useI18n } from '../i18n';
 import { useGame } from '../store/game';
 import { go } from '../App';
@@ -11,6 +11,11 @@ export default function Home() {
   const [aiSetup, setAiSetup] = useState(false);
   const [team, setTeam] = useState<Team>('black');
   const [difficulty, setDifficulty] = useState<Difficulty>('normal');
+
+  // 页面浏览埋点
+  useEffect(() => {
+    track('page_view', { page: 'home' });
+  }, []);
 
   const startLocal = () => {
     newGame('local');
