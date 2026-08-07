@@ -1,0 +1,124 @@
+:root {
+  /* FLIP 暖色主题 token（对齐 v0 橙黄暖色调） */
+  --flip-bg: #ffbb11;
+  --flip-bg-soft: #ffd166;
+  --flip-hex: #ffaa66;
+  --flip-hex-edge: #ff8800;
+  --flip-land: #ff8800;
+  --flip-shadow: #ddff44;
+  --flip-highlight-select: #ddff44;
+  --flip-highlight-cursor: #ddff4480;
+  --flip-highlight-predict: #3388ff;
+  --flip-highlight-move-from: #ee225580;
+  --flip-highlight-move-to: #ee2255;
+  --flip-black: #1a1a1a;
+  --flip-white: #fdfdfa;
+  --flip-text: #3a2a10;
+  --flip-panel: rgba(255, 255, 255, 0.85);
+  --flip-panel-border: rgba(58, 42, 16, 0.2);
+  --flip-btn: #ff8800;
+  --flip-btn-hover: #e67500;
+  --radius: 10px;
+  --shadow: 0 4px 16px rgba(58, 42, 16, 0.18);
+  font-family: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+body {
+  background: var(--flip-bg);
+  color: var(--flip-text);
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--flip-btn);
+  color: #fff;
+  padding: 8px 16px;
+  transition: transform 120ms ease-out, background 120ms ease-out;
+}
+button:active {
+  transform: scale(0.97);
+}
+button:hover {
+  background: var(--flip-btn-hover);
+}
+button.secondary {
+  background: var(--flip-panel);
+  color: var(--flip-text);
+  border: 1px solid var(--flip-panel-border);
+}
+button.secondary:hover {
+  background: #fff;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.panel {
+  background: var(--flip-panel);
+  border: 1px solid var(--flip-panel-border);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 8px;
+}
+
+.board-toolbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 8px;
+}
+.status-badge {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  background: rgba(0, 0, 0, 0.08);
+}
+.status-badge.turn-black {
+  background: var(--flip-black);
+  color: #fff;
+}
+.status-badge.turn-white {
+  background: var(--flip-white);
+  color: var(--flip-black);
+}
+.status-badge.thinking {
+  background: #3388ff;
+  color: #fff;
+}
+
+.records-area {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  max-height: 120px;
+  overflow: auto;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 8px;
+  padding: 8px;
+  margin-top: 8px;
+  word-break: break-all;
+}

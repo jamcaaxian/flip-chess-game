@@ -1,0 +1,172 @@
+import type { GameState, Move, Piece, Pos } from '@flip/rules';
+import { boardViewBox, CENTER_CELL, hexCenter, hexCorners, isIsland } from '../lib/hex';
+
+const R = 1.0; // 六边形外接圆半径（viewBox 单位）
+const PIECE_R = 0.62;
+
+export interface HighlightState {
+  selected?: Pos | null;
+  validMoves?: Move[];
+  moveFrom?: Pos | null;
+  moveTo?: Pos | null;
+  /** 额外高亮（教程用）：pos → color */
+  extra?: Record<string, string>;
+  /** 悬停格 */
+  cursor?: Pos | null;
+}
+
+interface BoardProps {
+  state: GameState;
+  highlights?: HighlightState;
+  onCellClick?: (pos: Pos) => void;
+  disabled?: boolean;
+  cellSize?: number; // 像素每单位（影响导出尺寸）
+}
+
+const key = (p: Pos) => `${p.x},${p.y}`;
+
+function cellFill(pos: Pos): string {
+  if (pos.x === CENTER_CELL.x && pos.y === CENTER_CELL.y) return 'var(--flip-land)';
+  if (isIsland(pos)) return 'var(--flip-land)';
+  return 'var(--flip-hex)';
+}
+
+function cellStroke(pos: Pos, highlights: HighlightState | undefined): string | undefined {
+  if (!highlights) return undefined;
+  const k = key(pos);
+  if (highlights.extra?.[k]) return highlights.extra[k];
+  if (highlights.moveTo && highlights.moveTo.x === pos.x && highlights.moveTo.y === pos.y) {
+    return 'var(--flip-highlight-move-to)';
+  }
+  if (highlights.moveFrom && highlights.moveFrom.x === pos.x && highlights.moveFrom.y === pos.y) {
+    return 'var(--flip-highlight-move-from)';
+  }
+  if (highlights.selected && highlights.selected.x === pos.x && highlights.selected.y === pos.y) {
+    return 'var(--flip-highlight-select)';
+  }
+  if (
+    highlights.cursor &&
+    highlights.cursor.x === pos.x &&
+    highlights.cursor.y === pos.y
+  ) {
+    return 'var(--flip-highlight-cursor)';
+  }
+  if (highlights.validMoves?.some((m) => m.to.x === pos.x && m.to.y === pos.y)) {
+    return 'var(--flip-highlight-predict)';
+  }
+  return undefined;
+}
+
+function CellPolygon({
+  pos,
+  highlights,
+  onCellClick,
+  disabled,
+}: {
+  pos: Pos;
+  highlights?: HighlightState;
+  onCellClick?: (pos: Pos) => void;
+  disabled?: boolean;
+}) {
+  const c = hexCenter(pos);
+  const stroke = cellStroke(pos, highlights);
+  const isCenter = pos.x === CENTER_CELL.x && pos.y === CENTER_CELL.y;
+  return (
+    <polygon
+      points={hexCorners(c, R)}
+      fill={cellFill(pos)}
+      fillOpacity={isCenter || isIsland(pos) ? 0.9 : 0.55}
+      stroke={stroke ?? 'var(--flip-hex-edge)'}
+      strokeWidth={stroke ? 0.35 : 0.12}
+      onClick={
+        disabled || !onCellClick
+          ? undefined
+          : (e) => {
+              e.stopPropagation();
+              onCellClick(pos);
+            }
+      }
+      style={{ cursor: disabled || !onCellClick ? 'default' : 'pointer' }}
+    >
+      <title>{`(${pos.x}, ${pos.y})`}</title>
+    </polygon>
+  );
+}
+
+function PieceView({ piece }: { piece: Piece }) {
+  if (!piece.pos) return null;
+  const c = hexCenter(piece.pos);
+  const black = piece.team === 'black';
+  return (
+    <g>
+      <circle
+        cx={c.x}
+        cy={c.y}
+        r={PIECE_R}
+        fill={black ? 'var(--flip-black)' : 'var(--flip-white)'}
+        stroke={black ? '#fff' : '#222'}
+        strokeWidth={0.08}
+      />
+      {/* 反面：内圈标记 */}
+      {piece.side === 0 && (
+        <circle
+          cx={c.x}
+          cy={c.y}
+          r={PIECE_R * 0.45}
+          fill="none"
+          stroke={black ? '#fff' : '#222'}
+          strokeWidth={0.1}
+        />
+      )}
+    </g>
+  );
+}
+
+/** 六边形棋盘视图（SVG） */
+export default function Board({
+  state,
+  highlights,
+  onCellClick,
+  disabled = false,
+  cellSize = 42,
+}: BoardProps) {
+  const vb = boardViewBox();
+  const cells: Pos[] = [];
+  for (let x = 1; x <= 7; x++) {
+    for (let y = 1; y <= 7; y++) {
+      const p = { x, y };
+      // 棋盘外格不渲染（island 除外）
+      if (isIsland(p)) cells.push(p);
+    }
+  }
+  // 有效棋盘格
+  const boardCells: Pos[] = [];
+  for (let x = 1; x <= 7; x++) {
+    const range: [number, number] =
+      x === 1 ? [1, 4] : x === 2 ? [1, 5] : x === 3 ? [1, 6] : x === 4 ? [1, 7] : x === 5 ? [2, 7] : x === 6 ? [3, 7] : [4, 7];
+    for (let y = range[0]; y <= range[1]; y++) boardCells.push({ x, y });
+  }
+
+  return (
+    <svg
+      viewBox={`${vb.minX} ${vb.minY} ${vb.width} ${vb.height}`}
+      width={vb.width * cellSize}
+      height={vb.height * cellSize}
+      role="img"
+      aria-label="FLIP 六边形棋盘"
+    >
+      {/* 岛位 */}
+      {cells.map((p) => (
+        <CellPolygon key={key(p)} pos={p} highlights={highlights} onCellClick={onCellClick} disabled={disabled} />
+      ))}
+      {/* 棋盘格 */}
+      {boardCells.map((p) => (
+        <CellPolygon key={key(p)} pos={p} highlights={highlights} onCellClick={onCellClick} disabled={disabled} />
+      ))}
+      {/* 棋子 */}
+      {state.pieces.map((p) => (
+        <PieceView key={`${p.team}-${p.id}`} piece={p} />
+      ))}
+    </svg>
+  );
+}
