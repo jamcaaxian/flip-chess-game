@@ -132,7 +132,7 @@ export default function Home() {
         {modes.map((m) => (
           <Card
             key={m.key}
-            className="group cursor-pointer overflow-hidden border-border/60 transition-all hover:-translate-y-1 hover:border-amber-500/50 hover:shadow-xl hover:shadow-amber-500/10"
+            className="group cursor-pointer overflow-hidden border-border/60 transition-all duration-200 hover:-translate-y-1 hover:border-amber-500/40 hover:shadow-card-hover"
             onClick={m.action}
           >
             <div className="p-6">

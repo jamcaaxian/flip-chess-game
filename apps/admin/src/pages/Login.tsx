@@ -34,7 +34,7 @@ export default function Login({ onSuccess }: { onSuccess: () => void }) {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-muted/30 px-4">
-      <Card className="w-full max-w-sm shadow-xl">
+      <Card className="w-full max-w-sm shadow-card">
         <CardHeader className="items-center text-center">
           <div className="mb-2 flex size-12 items-center justify-center rounded-full bg-linear-to-br from-orange-400 to-amber-600 text-white shadow-md">
             <KeyRound className="size-6" />

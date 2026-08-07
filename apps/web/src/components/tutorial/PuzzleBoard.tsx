@@ -131,7 +131,7 @@ export default function PuzzleBoard({
       </div>
 
       {/* 棋盘 */}
-      <Card className="w-fit border-border/60 p-4 shadow-lg">
+      <Card className="w-fit border-border/60 p-4 shadow-card">
         <Board
           state={state}
           highlights={{

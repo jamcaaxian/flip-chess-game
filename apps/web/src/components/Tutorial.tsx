@@ -44,7 +44,7 @@ function ExploreLesson({ onDone }: { onDone: () => void }) {
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <Card className="w-fit border-border/60 p-4 shadow-lg">
+      <Card className="w-fit border-border/60 p-4 shadow-card">
         <Board state={EMPTY_STATE} highlights={{ extra }} onCellClick={click} />
       </Card>
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -87,7 +87,7 @@ export default function Tutorial() {
           <h2 className="text-xl font-bold">{t('tutorialMenu')}</h2>
         </div>
 
-        <Card className="w-full shadow-md">
+        <Card className="w-full shadow-card">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <Circle className="size-4 text-amber-500" />
@@ -119,7 +119,7 @@ export default function Tutorial() {
           </CardContent>
         </Card>
 
-        <Card className="w-full shadow-md">
+        <Card className="w-full shadow-card">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <Medal className="size-4 text-amber-500" />

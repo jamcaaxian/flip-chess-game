@@ -25,7 +25,7 @@ export default function ExportPage() {
 
   return (
     <div className="mx-auto max-w-lg">
-      <Card className="shadow-lg">
+      <Card className="shadow-card">
         <CardHeader className="items-center text-center">
           <div className="mb-2 flex size-12 items-center justify-center rounded-full bg-linear-to-br from-emerald-400 to-teal-500 text-white shadow-md">
             <Database className="size-6" />

@@ -96,7 +96,7 @@ export default function GameScreen({
       </div>
 
       {/* 棋盘 */}
-      <Card className="w-fit border-border/60 p-4 shadow-lg">
+      <Card className="w-fit border-border/60 p-4 shadow-card">
         <Board
           state={state}
           highlights={{ selected, validMoves, moveFrom, moveTo, cursor }}

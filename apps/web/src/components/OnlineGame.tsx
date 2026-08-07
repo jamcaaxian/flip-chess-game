@@ -151,7 +151,7 @@ export default function OnlineGame() {
   if (!joined) {
     return (
       <div className="flex min-h-screen w-full items-center justify-center px-4">
-        <Card className="w-full max-w-sm shadow-xl">
+        <Card className="w-full max-w-sm shadow-card">
           <CardHeader className="items-center text-center">
             <div className="mb-2 flex size-12 items-center justify-center rounded-full bg-linear-to-br from-emerald-400 to-teal-500 text-white shadow-md">
               <Globe className="size-6" />
@@ -187,7 +187,7 @@ export default function OnlineGame() {
       onCellClick={handleCellClick}
       roomId={room.trim()}
       footer={
-        <Card className="w-full max-w-xl shadow-md">
+        <Card className="w-full max-w-xl shadow-card">
           <CardContent className="grid gap-3 p-4">
             <div className="flex items-center gap-2">
               <Badge variant="outline" className={myColor === 'black' ? 'bg-stone-800 text-stone-50' : 'bg-stone-100 text-stone-900'}>

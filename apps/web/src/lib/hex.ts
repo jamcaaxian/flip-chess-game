@@ -28,6 +28,36 @@ export function hexCorners(center: Point, r: number): string {
   return pts.join(' ');
 }
 
+/**
+ * 圆角六边形路径（微圆角，高级感）：
+ * 每个角以 quadratic 曲线倒角 cornerRadius，倒角不超过边长一半。
+ */
+export function hexPath(center: Point, r: number, cornerRadius: number): string {
+  const pts: Point[] = [];
+  for (let i = 0; i < 6; i++) {
+    const a = (Math.PI / 3) * i;
+    pts.push({ x: center.x + r * Math.cos(a), y: center.y + r * Math.sin(a) });
+  }
+  const unit = (p: Point): Point => {
+    const len = Math.hypot(p.x, p.y) || 1;
+    return { x: p.x / len, y: p.y / len };
+  };
+  const cr = Math.min(cornerRadius, r / 2);
+  let d = '';
+  for (let i = 0; i < 6; i++) {
+    const cur = pts[i]!;
+    const prev = pts[(i + 5) % 6]!;
+    const next = pts[(i + 1) % 6]!;
+    const v1 = unit({ x: prev.x - cur.x, y: prev.y - cur.y });
+    const v2 = unit({ x: next.x - cur.x, y: next.y - cur.y });
+    const t1 = { x: cur.x + v1.x * cr, y: cur.y + v1.y * cr };
+    const t2 = { x: cur.x + v2.x * cr, y: cur.y + v2.y * cr };
+    d += `${i === 0 ? 'M' : 'L'} ${t1.x.toFixed(3)} ${t1.y.toFixed(3)} Q ${cur.x.toFixed(3)} ${cur.y.toFixed(3)} ${t2.x.toFixed(3)} ${t2.y.toFixed(3)} `;
+  }
+  d += 'Z';
+  return d;
+}
+
 /** 棋盘上所有有效格（37 格） */
 export function boardCells(): Pos[] {
   const cells: Pos[] = [];
