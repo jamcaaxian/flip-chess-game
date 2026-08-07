@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Activity, BarChart3, Bot, Database, ListOrdered, LogOut, MessageSquareText, Moon, Sun } from "lucide-react";
+import { Activity, BarChart3, Bot, Database, ListOrdered, LogOut, MessageSquareText } from "lucide-react";
 import { Button, ThemeToggle } from "@flip/ui";
 import { useI18n } from "./i18n";
 import { getToken } from "./api";

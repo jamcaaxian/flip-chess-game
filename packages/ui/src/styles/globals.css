@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+/* 动画插件：提供 animate-in/out、fade-in/out、zoom-in/out 等过渡类（对话框/下拉/弹层） */
+@plugin "tailwindcss-animate";
+
+/* 显式扫描共享包组件源码：@tailwindcss/vite 默认不跟随 workspace 链接包，类名会缺失 */
+@source "../";
+
 @custom-variant dark (&:is(.dark *));
 
 /*

@@ -33,8 +33,6 @@ const playerId = () => {
 export default function OnlineGame() {
     const { t } = useI18n();
     const mode = useGame(s => s.mode);
-    const state = useGame(s => s.state);
-    const record = useGame(s => s.record);
     const inited = useRef(false);
 
     // 直达 #/online 时初始化模式

@@ -38,9 +38,6 @@ export interface Puzzle {
     opponent?: (s: GameState) => Move | null;
 }
 
-const at = (s: GameState, x: number, y: number) =>
-    s.pieces.find(p => !p.landed && p.pos && p.pos.x === x && p.pos.y === y);
-
 /** 无害白方回应：白 a (1,1) 正 → (1,3)，不干扰挡位；异常时随机降级 */
 function harmlessWhiteMove(s: GameState): Move | null {
     const wa = s.pieces.find(p => p.team === "white" && p.id === "a");

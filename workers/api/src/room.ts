@@ -24,15 +24,13 @@ const OFFLINE_TIMEOUT_MS = 5 * 60 * 1000; // 单人离线超过 5 分钟视为�
 
 export class FlipGameObject implements DurableObject {
     private ctx: DurableObjectState;
-    private env: Env;
     private conns = new Map<WebSocket, string>(); // ws -> playerId
 
-    constructor(ctx: DurableObjectState, env: Env) {
+    constructor(ctx: DurableObjectState, _env: Env) {
         this.ctx = ctx;
-        this.env = env;
     }
 
-    async fetch(request: Request): Promise<Response> {
+    async fetch(_request: Request): Promise<Response> {
         const pair = new WebSocketPair();
         const [client, server] = Object.values(pair) as [WebSocket, WebSocket];
         // 休眠 API：由 acceptWebSocket 接管，勿再调用 server.accept()
