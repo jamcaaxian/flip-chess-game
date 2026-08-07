@@ -6,7 +6,7 @@ import {
     DialogContent,
     DialogDescription,
     DialogHeader,
-    DialogTitle
+    DialogTitle,
 } from "@flip/ui";
 import { recordToEntry } from "@flip/rules";
 import { useI18n } from "../i18n";
@@ -15,8 +15,8 @@ import { track } from "../api/client";
 
 export default function RecordBar({ onLoad }: { onLoad?: () => void }) {
     const { t } = useI18n();
-    const record = useGame(s => s.record);
-    const undo = useGame(s => s.undo);
+    const record = useGame((s) => s.record);
+    const undo = useGame((s) => s.undo);
     const [busy, setBusy] = useState(false);
     const [showRecord, setShowRecord] = useState(false);
 
@@ -38,10 +38,16 @@ export default function RecordBar({ onLoad }: { onLoad?: () => void }) {
             if (!Array.isArray(parsed)) throw new Error();
             const maxRaw = prompt(t("loadToStep"));
             const max =
-                maxRaw && Number.isInteger(Number(maxRaw)) ? Math.min(Number(maxRaw), parsed.length) : parsed.length;
+                maxRaw && Number.isInteger(Number(maxRaw))
+                    ? Math.min(Number(maxRaw), parsed.length)
+                    : parsed.length;
             const stepRaw = prompt(t("intervalSec"));
             const interval =
-                stepRaw && !Number.isNaN(Number(stepRaw)) && Number(stepRaw) >= 0 ? Number(stepRaw) * 1000 : 0;
+                stepRaw &&
+                !Number.isNaN(Number(stepRaw)) &&
+                Number(stepRaw) >= 0
+                    ? Number(stepRaw) * 1000
+                    : 0;
             void replayStepwise(parsed.slice(0, max), interval, setBusy);
             track("load_record");
             onLoad?.();
@@ -52,14 +58,21 @@ export default function RecordBar({ onLoad }: { onLoad?: () => void }) {
 
     return (
         <div className="flex w-full max-w-xl items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => void copy()} disabled={record.length === 0}>
+            <Button
+                variant="outline"
+                size="sm"
+                onClick={() => void copy()}
+                disabled={record.length === 0}
+            >
                 <Copy className="size-4" />
                 {t("copyRecord")}
             </Button>
             <Button variant="outline" size="sm" onClick={load} disabled={busy}>
-                {busy ?
+                {busy ? (
                     <Loader2 className="size-4 animate-spin" />
-                :   <Upload className="size-4" />}
+                ) : (
+                    <Upload className="size-4" />
+                )}
                 {t("loadRecord")}
             </Button>
             <Button
@@ -102,13 +115,17 @@ export default function RecordBar({ onLoad }: { onLoad?: () => void }) {
                     </DialogHeader>
                     <div className="max-h-[60vh] overflow-y-auto rounded-lg border">
                         {record.map((r, i) => {
-                            const entry = /^\d{8}$/.test(r) ? recordToEntry(r) : null;
+                            const entry = /^\d{8}$/.test(r)
+                                ? recordToEntry(r)
+                                : null;
                             return (
                                 <div
                                     key={`${r}-${i}`}
                                     className="flex items-center gap-2 border-b px-3 py-1.5 font-mono text-sm last:border-0"
                                 >
-                                    <span className="w-7 shrink-0 text-right opacity-50">{i + 1}.</span>
+                                    <span className="w-7 shrink-0 text-right opacity-50">
+                                        {i + 1}.
+                                    </span>
                                     {entry ? (
                                         <>
                                             <span
@@ -118,27 +135,36 @@ export default function RecordBar({ onLoad }: { onLoad?: () => void }) {
                                                         : "shrink-0 font-semibold text-muted-foreground"
                                                 }
                                             >
-                                                {entry.team === "black" ? t("teamBlackShort") : t("teamWhiteShort")}
+                                                {entry.team === "black"
+                                                    ? t("teamBlackShort")
+                                                    : t("teamWhiteShort")}
                                             </span>
                                             <span>
-                                                ({entry.from.x},{entry.from.y}) → ({entry.to.x},{entry.to.y})
+                                                ({entry.from.x},{entry.from.y})
+                                                → ({entry.to.x},{entry.to.y})
                                             </span>
                                             {(entry.landed || entry.flip) && (
                                                 <span className="ml-auto shrink-0 text-[11px] text-muted-foreground">
                                                     {entry.landed && (
-                                                        <span className="text-orange-500">{t("landed")}</span>
+                                                        <span className="text-orange-500">
+                                                            {t("landed")}
+                                                        </span>
                                                     )}
                                                     {entry.flip && (
                                                         <>
                                                             {" "}
-                                                            {t("flipAt")}({entry.flip.x},{entry.flip.y})
+                                                            {t("flipAt")}(
+                                                            {entry.flip.x},
+                                                            {entry.flip.y})
                                                         </>
                                                     )}
                                                 </span>
                                             )}
                                         </>
                                     ) : (
-                                        <span className="truncate opacity-70">{r}</span>
+                                        <span className="truncate opacity-70">
+                                            {r}
+                                        </span>
                                     )}
                                 </div>
                             );
@@ -150,13 +176,17 @@ export default function RecordBar({ onLoad }: { onLoad?: () => void }) {
     );
 }
 
-async function replayStepwise(records: string[], interval: number, setBusy: (v: boolean) => void) {
+async function replayStepwise(
+    records: string[],
+    interval: number,
+    setBusy: (v: boolean) => void,
+) {
     const apply = useGame.getState().applyRecordList;
     setBusy(true);
     for (let i = 0; i < records.length; i++) {
         apply(records.slice(0, i + 1));
         if (interval > 0 && i < records.length - 1) {
-            await new Promise(r => setTimeout(r, interval));
+            await new Promise((r) => setTimeout(r, interval));
         }
     }
     setBusy(false);

@@ -1,12 +1,31 @@
 import { useMemo, useState } from "react";
-import { ArrowLeft, CheckCircle2, ChevronRight, Circle, Medal, Star } from "lucide-react";
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from "@flip/ui";
+import {
+    ArrowLeft,
+    CheckCircle2,
+    ChevronRight,
+    Circle,
+    Medal,
+    Star,
+} from "lucide-react";
+import {
+    Badge,
+    Button,
+    Card,
+    CardContent,
+    CardHeader,
+    CardTitle,
+} from "@flip/ui";
 import { useI18n } from "../i18n";
 import { useSettings } from "../store/settings";
 import { track } from "../api/client";
 import Board from "./Board";
 import PuzzleBoard from "./tutorial/PuzzleBoard";
-import { CHALLENGE_CARDS, L6, TUTORIAL_UNITS, type Puzzle } from "./tutorial/puzzles";
+import {
+    CHALLENGE_CARDS,
+    L6,
+    TUTORIAL_UNITS,
+    type Puzzle,
+} from "./tutorial/puzzles";
 import { go } from "../App";
 import type { GameState, Pos } from "@flip/rules";
 
@@ -17,7 +36,7 @@ const CENTER_NEIGHBORS: Pos[] = [
     { x: 5, y: 5 },
     { x: 4, y: 5 },
     { x: 3, y: 4 },
-    { x: 3, y: 3 }
+    { x: 3, y: 3 },
 ];
 
 /* ---------------- L0 认识棋盘：点击中央相邻 6 格 ---------------- */
@@ -25,14 +44,19 @@ function ExploreLesson({ onDone }: { onDone: () => void }) {
     const { t } = useI18n();
     const [found, setFound] = useState<Pos[]>([]);
     const extra = useMemo(() => {
-        const map: Record<string, string> = { "4,4": "var(--flip-highlight-select)" };
-        for (const p of found) map[`${p.x},${p.y}`] = "var(--flip-highlight-predict)";
+        const map: Record<string, string> = {
+            "4,4": "var(--flip-highlight-select)",
+        };
+        for (const p of found)
+            map[`${p.x},${p.y}`] = "var(--flip-highlight-predict)";
         return map;
     }, [found]);
 
     const click = (pos: Pos) => {
-        const isNeighbor = CENTER_NEIGHBORS.some(p => p.x === pos.x && p.y === pos.y);
-        if (isNeighbor && !found.some(p => p.x === pos.x && p.y === pos.y)) {
+        const isNeighbor = CENTER_NEIGHBORS.some(
+            (p) => p.x === pos.x && p.y === pos.y,
+        );
+        if (isNeighbor && !found.some((p) => p.x === pos.x && p.y === pos.y)) {
             const next = [...found, pos];
             setFound(next);
             if (next.length === 6) {
@@ -46,7 +70,12 @@ function ExploreLesson({ onDone }: { onDone: () => void }) {
         <div className="flex h-full min-h-0 w-full max-w-xl flex-col items-center gap-3">
             <div className="flex min-h-0 w-full flex-1 items-center justify-center">
                 <Card className="flex h-full min-h-0 w-full items-center justify-center border-border/60 p-4 shadow-card">
-                    <Board state={EMPTY_STATE} highlights={{ extra }} onCellClick={click} fill />
+                    <Board
+                        state={EMPTY_STATE}
+                        highlights={{ extra }}
+                        onCellClick={click}
+                        fill
+                    />
                 </Card>
             </div>
             <div className="flex shrink-0 items-center gap-2 text-sm text-muted-foreground">
@@ -60,17 +89,21 @@ function ExploreLesson({ onDone }: { onDone: () => void }) {
 /* ---------------- 主界面 ---------------- */
 export default function Tutorial() {
     const { t } = useI18n();
-    const tutorial = useSettings(s => s.tutorial);
-    const completeUnit = useSettings(s => s.completeUnit);
-    const recordChallenge = useSettings(s => s.recordChallenge);
+    const tutorial = useSettings((s) => s.tutorial);
+    const completeUnit = useSettings((s) => s.completeUnit);
+    const recordChallenge = useSettings((s) => s.recordChallenge);
     const [view, setView] = useState<"menu" | "lesson" | "challenge">("menu");
     const [lessonIndex, setLessonIndex] = useState(0);
     const [challengeIndex, setChallengeIndex] = useState(0);
 
     const lessons: Array<{ id: string; titleKey: string; puzzle?: Puzzle }> = [
         { id: "L0", titleKey: "tL0Title" },
-        ...TUTORIAL_UNITS.map(p => ({ id: p.id, titleKey: p.titleKey, puzzle: p })),
-        { id: "L6", titleKey: "tL6Title", puzzle: L6 }
+        ...TUTORIAL_UNITS.map((p) => ({
+            id: p.id,
+            titleKey: p.titleKey,
+            puzzle: p,
+        })),
+        { id: "L6", titleKey: "tL6Title", puzzle: L6 },
     ];
 
     const onLessonComplete = (id: string) => {
@@ -83,7 +116,12 @@ export default function Tutorial() {
         return (
             <div className="flex w-full max-w-xl flex-col items-center gap-4 px-4 py-8">
                 <div className="flex w-full items-center gap-2">
-                    <Button variant="outline" size="icon" onClick={() => go("home")} aria-label={t("back")}>
+                    <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() => go("home")}
+                        aria-label={t("back")}
+                    >
                         <ArrowLeft className="size-4" />
                     </Button>
                     <h2 className="text-xl font-bold">{t("tutorialMenu")}</h2>
@@ -108,10 +146,14 @@ export default function Tutorial() {
                                         setView("lesson");
                                     }}
                                 >
-                                    {done ?
+                                    {done ? (
                                         <CheckCircle2 className="size-5 text-emerald-500" />
-                                    :   <Circle className="size-5 text-muted-foreground/40" />}
-                                    <span className="flex-1 font-medium">{t(l.titleKey as never)}</span>
+                                    ) : (
+                                        <Circle className="size-5 text-muted-foreground/40" />
+                                    )}
+                                    <span className="flex-1 font-medium">
+                                        {t(l.titleKey as never)}
+                                    </span>
                                     <ChevronRight className="size-4 text-muted-foreground" />
                                 </button>
                             );
@@ -139,7 +181,9 @@ export default function Tutorial() {
                                     }}
                                 >
                                     <Star className="size-5 text-amber-400" />
-                                    <span className="flex-1 font-medium">{t(c.titleKey)}</span>
+                                    <span className="flex-1 font-medium">
+                                        {t(c.titleKey)}
+                                    </span>
                                     {best !== undefined && (
                                         <Badge variant="outline">
                                             {t("bestSteps")}: {best}
@@ -162,13 +206,25 @@ export default function Tutorial() {
         return (
             <div className="flex h-dvh w-full flex-col items-center gap-2 overflow-hidden px-4 py-4">
                 <div className="flex w-full max-w-xl shrink-0 items-center gap-2">
-                    <Button variant="outline" size="sm" onClick={() => setView("menu")}>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setView("menu")}
+                    >
                         <ArrowLeft className="size-4" />
                         {t("tutorialBack")}
                     </Button>
-                    <h3 className="flex-1 text-lg font-semibold">{t(lesson.titleKey as never)}</h3>
+                    <h3 className="flex-1 text-lg font-semibold">
+                        {t(lesson.titleKey as never)}
+                    </h3>
                     {!isL0 && lesson.puzzle && (
-                        <Button variant="ghost" size="sm" onClick={() => setLessonIndex(i => (i + 1) % lessons.length)}>
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() =>
+                                setLessonIndex((i) => (i + 1) % lessons.length)
+                            }
+                        >
                             {t("nextLesson")}
                         </Button>
                     )}
@@ -181,19 +237,22 @@ export default function Tutorial() {
                     </div>
                 )}
                 <div className="flex min-h-0 min-w-0 w-full flex-1 justify-center">
-                    {isL0 ?
+                    {isL0 ? (
                         <ExploreLesson onDone={() => onLessonComplete("L0")} />
-                    : lesson.puzzle ?
+                    ) : lesson.puzzle ? (
                         <PuzzleBoard
                             key={lesson.puzzle.id}
                             puzzle={lesson.puzzle}
-                            onComplete={steps => {
+                            onComplete={(steps) => {
                                 onLessonComplete(lesson.id);
-                                track("tutorial_done", { unit: lesson.id, steps });
+                                track("tutorial_done", {
+                                    unit: lesson.id,
+                                    steps,
+                                });
                             }}
                             showHints={lesson.id !== "L6"}
                         />
-                    :   null}
+                    ) : null}
                 </div>
             </div>
         );
@@ -205,11 +264,17 @@ export default function Tutorial() {
     return (
         <div className="flex h-dvh w-full flex-col items-center gap-2 overflow-hidden px-4 py-4">
             <div className="flex w-full max-w-xl shrink-0 items-center gap-2">
-                <Button variant="outline" size="sm" onClick={() => setView("menu")}>
+                <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setView("menu")}
+                >
                     <ArrowLeft className="size-4" />
                     {t("tutorialBack")}
                 </Button>
-                <h3 className="flex-1 text-lg font-semibold">{t(card.titleKey)}</h3>
+                <h3 className="flex-1 text-lg font-semibold">
+                    {t(card.titleKey)}
+                </h3>
                 {best !== undefined && (
                     <Badge variant="brand">
                         {t("bestSteps")}: {best}
@@ -225,7 +290,7 @@ export default function Tutorial() {
                 <PuzzleBoard
                     key={`${card.id}-${challengeIndex}`}
                     puzzle={card}
-                    onComplete={steps => {
+                    onComplete={(steps) => {
                         recordChallenge(card.id, steps);
                         track("challenge_done", { card: card.id, steps });
                     }}

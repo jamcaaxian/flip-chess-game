@@ -1,7 +1,14 @@
 import { useRef, useState } from "react";
 import { CheckCircle2, Lightbulb, RotateCcw } from "lucide-react";
 import { Button, Card } from "@flip/ui";
-import { applyMove, checkWinner, getValidMoves, type GameState, type Move, type Pos } from "@flip/rules";
+import {
+    applyMove,
+    checkWinner,
+    getValidMoves,
+    type GameState,
+    type Move,
+    type Pos,
+} from "@flip/rules";
 import { useI18n } from "../../i18n";
 import Board from "../Board";
 import type { Puzzle } from "./puzzles";
@@ -15,14 +22,16 @@ const key = (p: Pos) => `${p.x},${p.y}`;
 export default function PuzzleBoard({
     puzzle,
     onComplete,
-    showHints = true
+    showHints = true,
 }: {
     puzzle: Puzzle;
     onComplete?: (steps: number) => void;
     showHints?: boolean;
 }) {
     const { t } = useI18n();
-    const [state, setState] = useState<GameState>(() => cloneState(puzzle.setup));
+    const [state, setState] = useState<GameState>(() =>
+        cloneState(puzzle.setup),
+    );
     const [selected, setSelected] = useState<Pos | null>(null);
     const [moves, setMoves] = useState(0);
     const [hint, setHint] = useState(0);
@@ -48,7 +57,7 @@ export default function PuzzleBoard({
     const click = (pos: Pos) => {
         if (state.turn !== puzzle.team || doneRef.current) return;
         const legal = getValidMoves(state, puzzle.team);
-        const target = legal.find(m => m.to.x === pos.x && m.to.y === pos.y);
+        const target = legal.find((m) => m.to.x === pos.x && m.to.y === pos.y);
         if (target) {
             const steps = moves + 1;
             const afterPlayer = applyMove(state, target);
@@ -82,7 +91,12 @@ export default function PuzzleBoard({
 
         // 选中/取消己方棋子
         const piece = state.pieces.find(
-            p => !p.landed && p.pos && p.pos.x === pos.x && p.pos.y === pos.y && p.team === puzzle.team
+            (p) =>
+                !p.landed &&
+                p.pos &&
+                p.pos.x === pos.x &&
+                p.pos.y === pos.y &&
+                p.team === puzzle.team,
         );
         if (piece && selected && selected.x === pos.x && selected.y === pos.y) {
             setSelected(null);
@@ -94,10 +108,14 @@ export default function PuzzleBoard({
     };
 
     // 提示高亮
-    const legal = state.turn === puzzle.team && !done ? getValidMoves(state, puzzle.team) : [];
+    const legal =
+        state.turn === puzzle.team && !done
+            ? getValidMoves(state, puzzle.team)
+            : [];
     const extras: Record<string, string> = {};
     if (hint >= 1) {
-        for (const m of legal) extras[key(m.to)] = "var(--flip-highlight-predict)";
+        for (const m of legal)
+            extras[key(m.to)] = "var(--flip-highlight-predict)";
     }
     if (hint >= 2 && puzzle.correctFirstMove) {
         const cf = puzzle.correctFirstMove;
@@ -113,15 +131,15 @@ export default function PuzzleBoard({
                     <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => setHint(h => (h >= 2 ? 0 : h + 1))}
+                        onClick={() => setHint((h) => (h >= 2 ? 0 : h + 1))}
                         disabled={done}
                     >
                         <Lightbulb className="size-4" />
-                        {hint === 0 ?
-                            t("hintLevel1")
-                        : hint === 1 ?
-                            t("hintLevel2")
-                        :   t("hintOff")}
+                        {hint === 0
+                            ? t("hintLevel1")
+                            : hint === 1
+                              ? t("hintLevel2")
+                              : t("hintOff")}
                     </Button>
                 )}
                 <Button variant="outline" size="sm" onClick={reset}>
@@ -139,7 +157,11 @@ export default function PuzzleBoard({
                 <Card className="flex h-full min-h-0 w-full items-center justify-center border-border/60 p-4 shadow-card">
                     <Board
                         state={state}
-                        highlights={{ selected, validMoves: legal, extra: extras }}
+                        highlights={{
+                            selected,
+                            validMoves: legal,
+                            extra: extras,
+                        }}
                         onCellClick={click}
                         disabled={done}
                         fill
@@ -148,12 +170,12 @@ export default function PuzzleBoard({
             </div>
 
             {/* 完成提示 */}
-            {done ?
+            {done ? (
                 <div className="flex shrink-0 items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300">
                     <CheckCircle2 className="size-4" />
                     {t("puzzleDone")}（{moves} {t("moveCount")}）
                 </div>
-            :   null}
+            ) : null}
         </div>
     );
 }

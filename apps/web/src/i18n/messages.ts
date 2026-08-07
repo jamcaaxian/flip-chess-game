@@ -110,7 +110,7 @@ export const messages = {
         teamBlackShort: "黑",
         teamWhiteShort: "白",
         flipAt: "翻转",
-        landed: "上岛"
+        landed: "上岛",
     },
     "en-US": {
         appTitle: "Yin Yang Flip",
@@ -220,8 +220,8 @@ export const messages = {
         teamBlackShort: "B",
         teamWhiteShort: "W",
         flipAt: "flip",
-        landed: "land"
-    }
+        landed: "land",
+    },
 } as const;
 
 export type MessageKey = keyof (typeof messages)["zh-CN"];

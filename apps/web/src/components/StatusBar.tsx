@@ -4,16 +4,16 @@ import { useI18n } from "../i18n";
 import type { Team, Winner } from "@flip/rules";
 
 function turnStyle(turn: Team): string {
-    return turn === "black" ?
-            "border-transparent bg-stone-800 text-stone-50 dark:bg-stone-100 dark:text-stone-900"
-        :   "border-transparent bg-stone-100 text-stone-900 dark:bg-stone-800 dark:text-stone-100";
+    return turn === "black"
+        ? "border-transparent bg-stone-800 text-stone-50 dark:bg-stone-100 dark:text-stone-900"
+        : "border-transparent bg-stone-100 text-stone-900 dark:bg-stone-800 dark:text-stone-100";
 }
 
 export default function StatusBar({
     turn,
     thinking,
     winner,
-    mode
+    mode,
 }: {
     turn: Team;
     thinking: boolean;
@@ -29,7 +29,8 @@ export default function StatusBar({
     if (thinking) {
         Icon = Brain;
         label = t("aiTurnHint");
-        cls = "border-transparent bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200";
+        cls =
+            "border-transparent bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200";
     } else if (winner === "black") {
         Icon = Flag;
         label = t("blackWins");
@@ -48,11 +49,18 @@ export default function StatusBar({
         <Badge
             key={`${turn}-${thinking ? 1 : 0}-${winner ?? "none"}`}
             variant="outline"
-            className={cn("gap-1.5 px-3 py-1 text-sm font-medium status-pop", cls)}
-        >            <Icon className="size-4" />
+            className={cn(
+                "gap-1.5 px-3 py-1 text-sm font-medium status-pop",
+                cls,
+            )}
+        >
+            {" "}
+            <Icon className="size-4" />
             {label}
             {mode === "challenge_ai" && !winner && (
-                <span className="opacity-70">· {turn === "black" ? t("black") : t("white")}</span>
+                <span className="opacity-70">
+                    · {turn === "black" ? t("black") : t("white")}
+                </span>
             )}
         </Badge>
     );

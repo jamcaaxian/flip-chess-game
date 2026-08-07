@@ -8,17 +8,20 @@ import GameScreen from "./GameScreen";
 
 export default function AiGame() {
     const { t } = useI18n();
-    const mode = useGame(s => s.mode);
-    const state = useGame(s => s.state);
-    const winner = useGame(s => s.winner);
-    const thinking = useGame(s => s.thinking);
-    const humanTeam = useGame(s => s.humanTeam);
+    const mode = useGame((s) => s.mode);
+    const state = useGame((s) => s.state);
+    const winner = useGame((s) => s.winner);
+    const thinking = useGame((s) => s.thinking);
+    const humanTeam = useGame((s) => s.humanTeam);
     const inited = useRef(false);
 
     useEffect(() => {
         if (mode !== "challenge_ai" && !inited.current) {
             inited.current = true;
-            useGame.getState().newGame("challenge_ai", { difficulty: "normal", humanTeam: "black" });
+            useGame.getState().newGame("challenge_ai", {
+                difficulty: "normal",
+                humanTeam: "black",
+            });
             track("game_start", { mode: "challenge_ai" });
         }
     }, [mode]);
@@ -35,7 +38,11 @@ export default function AiGame() {
             useGame.getState().setThinking(true);
             try {
                 const g = useGame.getState();
-                const res = await requestAiMove(g.state, g.difficulty, g.record);
+                const res = await requestAiMove(
+                    g.state,
+                    g.difficulty,
+                    g.record,
+                );
                 if (cancelled) return;
                 const cur = useGame.getState();
                 if (cur.winner || cur.state.turn !== aiTeam) return;
@@ -44,8 +51,15 @@ export default function AiGame() {
                 if (res?.move) {
                     const [fx, fy] = res.move.from;
                     const [tx, ty] = res.move.to;
-                    const candidate = getValidMoves(cur.state, cur.state.turn).find(
-                        m => m.from.x === fx && m.from.y === fy && m.to.x === tx && m.to.y === ty
+                    const candidate = getValidMoves(
+                        cur.state,
+                        cur.state.turn,
+                    ).find(
+                        (m) =>
+                            m.from.x === fx &&
+                            m.from.y === fy &&
+                            m.to.x === tx &&
+                            m.to.y === ty,
                     );
                     if (candidate) {
                         cur.performMove(candidate);
@@ -75,7 +89,7 @@ export default function AiGame() {
     return (
         <GameScreen
             footer={
-                thinking ?
+                thinking ? (
                     <div className="flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-50 px-4 py-2.5 text-sm text-amber-800 dark:bg-amber-900/20 dark:text-amber-200">
                         <BrainCircuit className="size-4 animate-pulse" />
                         <span>{t("aiTurnHint")}</span>
@@ -85,7 +99,7 @@ export default function AiGame() {
                             <span className="size-1.5 animate-pulse rounded-full bg-current [animation-delay:300ms]" />
                         </span>
                     </div>
-                :   null
+                ) : null
             }
         />
     );

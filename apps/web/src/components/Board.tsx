@@ -249,7 +249,7 @@ export default function Board({
     onCellClick,
     disabled = false,
     cellSize = 42,
-    fill = false
+    fill = false,
 }: BoardProps) {
     const vb = boardViewBox();
     const cells: Pos[] = [];
