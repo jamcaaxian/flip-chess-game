@@ -39,6 +39,16 @@
     --ring: oklch(0.67 0.17 50);
     --radius: 0.5rem;
 
+    /* 统一动效曲线与时长（真实变量，供自定义 CSS var() 引用；@theme 同步引用生成工具类） */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* 进场/反馈：先快后慢 */
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); /* 屏内移动：加速+减速 */
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); /* 抽屉/面板（Ionic） */
+    --duration-press: 120ms;
+    --duration-popover: 160ms;
+    --duration-overlay: 200ms;
+    --duration-panel: 250ms;
+    --duration-drawer: 400ms;
+
     /* 棋盘：浅色（黑子真黑，亮色暖底） */
     --flip-hex: oklch(0.93 0.012 80);
     --flip-hex-edge: oklch(0.82 0.02 70);
@@ -126,8 +136,13 @@
     --shadow-soft: 0 1px 2px 0 rgb(0 0 0 / 0.03);
     --shadow-glow: 0 0 0 1px rgb(255 255 255 / 0.04), 0 0 24px -4px oklch(0.67 0.17 50 / 0.4);
 
-    /* apple 流体缓动 */
-    --ease-fluid: cubic-bezier(0.2, 0.8, 0.2, 1);
+    /* 统一动效曲线（引用 :root 真实变量，ease-out 等工具类即用此值） */
+    --ease-out: var(--ease-out);
+    --ease-in-out: var(--ease-in-out);
+    --ease-drawer: var(--ease-drawer);
+
+    /* 兼容别名：旧 --ease-fluid 归并到标准 --ease-out */
+    --ease-fluid: var(--ease-out);
 }
 
 @layer base {

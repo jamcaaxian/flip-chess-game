@@ -1,6 +1,6 @@
 /* 游戏端专属样式（全局主题与组件类在 @flip/ui/styles/globals.css） */
 
-/* 棋盘：中央格/岛位脉冲 */
+/* 棋盘：中央格/岛位脉冲（传送门存在感，纯 opacity，GPU 友好） */
 @keyframes flip-land-pulse {
     0%,
     100% {
@@ -11,27 +11,50 @@
     }
 }
 
-/* 走子后短暂强调 */
-@keyframes flip-move-flash {
+/* 棋子移动：自上一格平移至当前格（transform-only，GPU 友好） */
+svg.board-svg .piece-move {
+    transition: transform 250ms var(--ease-out);
+}
+
+/* 棋子翻面：scaleX 挤压至临界再展开，中途换色（250ms，ease-out） */
+@keyframes flip-piece-x {
     0% {
-        filter: brightness(1.6);
+        transform: scaleX(1);
+    }
+    45% {
+        transform: scaleX(0.06);
+    }
+    55% {
+        transform: scaleX(0.06);
     }
     100% {
-        filter: brightness(1);
+        transform: scaleX(1);
     }
+}
+svg.board-svg .piece-flip {
+    animation: flip-piece-x 250ms var(--ease-out);
+    transform-origin: center;
+}
+
+/* 路由内容淡入（防止页面瞬切突兀，opacity only） */
+@keyframes route-fade-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+.route-fade-in {
+    animation: route-fade-in 160ms var(--ease-out);
 }
 
 svg.board-svg polygon {
     transition:
-        fill 0.15s ease,
-        stroke 0.15s ease,
-        stroke-width 0.15s ease;
+        fill 150ms ease,
+        stroke 150ms ease;
 }
 
 svg.board-svg .land-cell {
     animation: flip-land-pulse 2.4s ease-in-out infinite;
-}
-
-svg.board-svg .move-flash {
-    animation: flip-move-flash 0.6s ease-out;
 }

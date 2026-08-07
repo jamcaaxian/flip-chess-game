@@ -1,5 +1,7 @@
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { GameState, Move, Piece, Pos } from "@flip/rules";
 import { boardViewBox, CENTER_CELL, hexCenter, hexPath, isIsland } from "../lib/hex";
+import { usePrefersReducedMotion } from "../lib/usePrefersReducedMotion";
 import { cn } from "@flip/ui";
 
 const R = 1.0; // 六边形外接圆半径（viewBox 单位）
@@ -71,9 +73,6 @@ function CellPolygon({
     const stroke = cellStroke(pos, highlights);
     const isCenter = pos.x === CENTER_CELL.x && pos.y === CENTER_CELL.y;
     const isLandCell = isCenter || isIsland(pos);
-    const isMoveMarker =
-        (highlights?.moveFrom && highlights.moveFrom.x === pos.x && highlights.moveFrom.y === pos.y)
-        || (highlights?.moveTo && highlights.moveTo.x === pos.x && highlights.moveTo.y === pos.y);
     return (
         <path
             d={hexPath(c, R, CORNER_R)}
@@ -82,7 +81,7 @@ function CellPolygon({
             stroke={stroke ?? "var(--flip-hex-edge)"}
             strokeWidth={stroke ? 0.35 : 0.12}
             strokeLinejoin="round"
-            className={cn(isLandCell && "land-cell", isMoveMarker && "move-flash")}
+            className={cn(isLandCell && "land-cell")}
             onClick={
                 disabled || !onCellClick ? undefined : (
                     e => {
@@ -99,40 +98,94 @@ function CellPolygon({
 }
 
 function PieceView({ piece }: { piece: Piece }) {
-    if (!piece.pos) return null;
-    const c = hexCenter(piece.pos);
+    const pos = piece.pos;
+    if (!pos) return null;
+    const c = hexCenter(pos);
     const black = piece.team === "black";
+    const reduce = usePrefersReducedMotion();
+
+    /* —— 移动：从上一格平移到当前格（transform-only） —— */
+    // StrictMode 安全：ref 在 rAF 动画起始时才更新（双调用不会把"上一位置"提前吞掉）
+    const prevPosRef = useRef<Pos>(pos);
+    const [moveState, setMoveState] = useState({ offset: { x: 0, y: 0 }, moving: false });
+
+    useLayoutEffect(() => {
+        const prev = prevPosRef.current;
+        if (prev.x === pos.x && prev.y === pos.y) return;
+        if (reduce) return;
+        const pc = hexCenter(prev);
+        // 先置于旧格（无过渡；布局效应在绘制前同步生效，用户看不到新格闪现）
+        setMoveState({ offset: { x: pc.x - c.x, y: pc.y - c.y }, moving: false });
+        // 下一帧开启过渡归位，并在此刻才更新 ref
+        const raf = requestAnimationFrame(() => {
+            prevPosRef.current = pos;
+            setMoveState({ offset: { x: 0, y: 0 }, moving: true });
+        });
+        return () => cancelAnimationFrame(raf);
+    }, [pos.x, pos.y, c.x, c.y, reduce]);
+
+    /* —— 翻面：scaleX 挤压到临界点后换色再展开 —— */
+    const [displaySide, setDisplaySide] = useState(piece.side);
+    const displaySideRef = useRef(piece.side);
+    const [flipping, setFlipping] = useState(false);
+    useEffect(() => {
+        if (displaySideRef.current === piece.side) return;
+        if (reduce) {
+            // 减弱动态：直接换面（颜色变化即时，无位移/缩放）
+            displaySideRef.current = piece.side;
+            setDisplaySide(piece.side);
+            return;
+        }
+        setFlipping(true);
+        // 125ms 时在 scaleX≈0 的临界点换色，250ms 时结束翻转
+        const swap = setTimeout(() => {
+            displaySideRef.current = piece.side;
+            setDisplaySide(piece.side);
+        }, 125);
+        const done = setTimeout(() => setFlipping(false), 250);
+        return () => {
+            clearTimeout(swap);
+            clearTimeout(done);
+        };
+    }, [piece.side, reduce]);
+
     return (
-        // 棋子不拦截指针事件，点击穿透到所在格子
-        <g style={{ pointerEvents: "none", filter: "drop-shadow(0 0.1 0.18 rgb(0 0 0 / 0.32))" }}>
-            <circle
-                cx={c.x}
-                cy={c.y}
-                r={PIECE_R}
-                fill={black ? "var(--flip-black)" : "var(--flip-white)"}
-                stroke={black ? "var(--flip-piece-stroke-black)" : "var(--flip-piece-stroke-white)"}
-                strokeWidth={0.07}
-            />
-            {/* 高光（高级感光泽） */}
-            <ellipse
-                cx={c.x - PIECE_R * 0.26}
-                cy={c.y - PIECE_R * 0.3}
-                rx={PIECE_R * 0.46}
-                ry={PIECE_R * 0.28}
-                fill="rgba(255,255,255,0.3)"
-                transform={`rotate(-32 ${c.x} ${c.y})`}
-            />
-            {/* 反面：内圈标记 */}
-            {piece.side === 0 && (
+        // 外层 g：移动（translate）；内层 g：翻面（scaleX）。两者互不冲突。
+        <g
+            transform={`translate(${moveState.offset.x} ${moveState.offset.y})`}
+            className={cn(moveState.moving && "piece-move")}
+            style={{ pointerEvents: "none", filter: "drop-shadow(0 0.1 0.18 rgb(0 0 0 / 0.32))" }}
+        >
+            <g className={cn(flipping && "piece-flip")}>
                 <circle
                     cx={c.x}
                     cy={c.y}
-                    r={PIECE_R * 0.45}
-                    fill="none"
+                    r={PIECE_R}
+                    fill={black ? "var(--flip-black)" : "var(--flip-white)"}
                     stroke={black ? "var(--flip-piece-stroke-black)" : "var(--flip-piece-stroke-white)"}
-                    strokeWidth={0.1}
+                    strokeWidth={0.07}
                 />
-            )}
+                {/* 高光（高级感光泽） */}
+                <ellipse
+                    cx={c.x - PIECE_R * 0.26}
+                    cy={c.y - PIECE_R * 0.3}
+                    rx={PIECE_R * 0.46}
+                    ry={PIECE_R * 0.28}
+                    fill="rgba(255,255,255,0.3)"
+                    transform={`rotate(-32 ${c.x} ${c.y})`}
+                />
+                {/* 反面：内圈标记 */}
+                {displaySide === 0 && (
+                    <circle
+                        cx={c.x}
+                        cy={c.y}
+                        r={PIECE_R * 0.45}
+                        fill="none"
+                        stroke={black ? "var(--flip-piece-stroke-black)" : "var(--flip-piece-stroke-white)"}
+                        strokeWidth={0.1}
+                    />
+                )}
+            </g>
         </g>
     );
 }

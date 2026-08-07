@@ -138,13 +138,13 @@ export default function Home() {
                 {modes.map(m => (
                     <Card
                         key={m.key}
-                        className="group cursor-pointer overflow-hidden border-border/60 transition-all duration-300 ease-fluid hover:-translate-y-1 hover:border-primary/40 hover:shadow-card-hover"
+                        className="group cursor-pointer overflow-hidden border-border/60 transition-[transform,border-color,box-shadow,background-color] [--tw-duration:var(--duration-overlay)] ease-out active:scale-[0.98] pointer-fine:hover:-translate-y-1 hover:border-primary/40 hover:shadow-card-hover"
                         onClick={m.action}
                     >
                         <div className="p-6">
                             <div
                                 className={cn(
-                                    "mb-4 flex size-12 items-center justify-center rounded-xl bg-linear-to-br text-white shadow-md transition-transform duration-300 ease-fluid group-hover:scale-110",
+                                    "mb-4 flex size-12 items-center justify-center rounded-xl bg-linear-to-br text-white shadow-md transition-transform [--tw-duration:var(--duration-overlay)] ease-out pointer-fine:group-hover:scale-110",
                                     m.accent
                                 )}
                             >

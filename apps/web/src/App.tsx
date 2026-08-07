@@ -29,7 +29,7 @@ export default function App() {
 
     return (
         <TooltipProvider>
-            <div className="flex min-h-screen w-full flex-col items-center">
+            <div key={route} className="route-fade-in flex min-h-screen w-full flex-col items-center">
                 {route === "home" && <Home />}
                 {route === "local" && <LocalGame />}
                 {route === "ai" && <AiGame />}
