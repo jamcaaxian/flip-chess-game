@@ -33,6 +33,15 @@ export default function OnlineGame() {
   const mode = useGame((s) => s.mode);
   const state = useGame((s) => s.state);
   const record = useGame((s) => s.record);
+  const inited = useRef(false);
+
+  // 直达 #/online 时初始化模式
+  useEffect(() => {
+    if (mode !== 'online' && !inited.current) {
+      inited.current = true;
+      useGame.getState().newGame('online');
+    }
+  }, [mode]);
 
   const [room, setRoom] = useState('');
   const [nickname, setNickname] = useState('');

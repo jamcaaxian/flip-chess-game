@@ -98,7 +98,8 @@ function PieceView({ piece }: { piece: Piece }) {
   const c = hexCenter(piece.pos);
   const black = piece.team === 'black';
   return (
-    <g>
+    // 棋子不拦截指针事件，点击穿透到所在格子
+    <g style={{ pointerEvents: 'none' }}>
       <circle
         cx={c.x}
         cy={c.y}

@@ -165,7 +165,8 @@ export class FlipGameObject implements DurableObject {
   }
 
   private async handleMove(ws: WebSocket, room: RoomState, msg: Record<string, unknown>): Promise<void> {
-    const playerId = this.playerOf(ws);
+    // 以消息内 playerId 定位（内存 conns 映射在 DO 重载/驱逐后可能丢失，客户端每条操作都带 playerId）
+    const playerId = String(msg.playerId ?? '');
     const player = room.players.find((p) => p.id === playerId);
     if (!player || !room.started) {
       this.send(ws, { type: 'error', message: 'not in a started room' });
@@ -209,8 +210,9 @@ export class FlipGameObject implements DurableObject {
   }
 
   private async handleChat(ws: WebSocket, room: RoomState, msg: Record<string, unknown>): Promise<void> {
-    const playerId = this.playerOf(ws);
-    if (!playerId) {
+    const playerId = String(msg.playerId ?? '');
+    const player = room.players.find((p) => p.id === playerId);
+    if (!player) {
       this.send(ws, { type: 'error', message: 'join first' });
       return;
     }
@@ -220,7 +222,7 @@ export class FlipGameObject implements DurableObject {
   }
 
   private async handleUndo(ws: WebSocket, room: RoomState, msg: Record<string, unknown>): Promise<void> {
-    const playerId = this.playerOf(ws);
+    const playerId = String(msg.playerId ?? '');
     const player = room.players.find((p) => p.id === playerId);
     if (!player || room.record.length === 0) {
       this.send(ws, { type: 'error', message: 'nothing to undo' });
