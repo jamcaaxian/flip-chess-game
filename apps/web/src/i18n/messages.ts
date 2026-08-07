@@ -105,7 +105,12 @@ export const messages = {
         tC5Obj: "自由摆子、自由练习（本地双人）。",
         tutorialMenu: "教程菜单",
         nextLesson: "下一课",
-        bestSteps: "最佳"
+        bestSteps: "最佳",
+        viewRecord: "棋谱",
+        teamBlackShort: "黑",
+        teamWhiteShort: "白",
+        flipAt: "翻转",
+        landed: "上岛"
     },
     "en-US": {
         appTitle: "Yin Yang Flip",
@@ -210,7 +215,12 @@ export const messages = {
         tC5Obj: "Free practice on a real board (local two-player).",
         tutorialMenu: "Tutorial menu",
         nextLesson: "Next lesson",
-        bestSteps: "Best"
+        bestSteps: "Best",
+        viewRecord: "Record",
+        teamBlackShort: "B",
+        teamWhiteShort: "W",
+        flipAt: "flip",
+        landed: "land"
     }
 } as const;
 

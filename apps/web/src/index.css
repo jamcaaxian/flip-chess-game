@@ -16,7 +16,9 @@ svg.board-svg .piece-move {
     transition: transform 250ms var(--ease-out);
 }
 
-/* 棋子翻面：原位小幅翻转（垂直挤压，如硬币翻面），200ms 中途换色 */
+/* 棋子翻面：原位小幅翻转（垂直挤压，如硬币翻面），200ms 中途换色。
+   注意：transform-origin 由组件内联设为棋子精确中心（SVG 默认 transform-box 为
+   view-box，CSS `center` 会解析到整板中心导致位置跳动，故不可在类里写死）。 */
 @keyframes flip-piece {
     0%,
     100% {
@@ -28,7 +30,6 @@ svg.board-svg .piece-move {
 }
 svg.board-svg .piece-flip {
     animation: flip-piece 200ms var(--ease-out);
-    transform-origin: center;
 }
 
 /* 路由内容淡入（防止页面瞬切突兀，opacity only） */

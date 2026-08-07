@@ -109,7 +109,7 @@ function CellPolygon({
             fill={cellFill(pos)}
             fillOpacity={isLandCell ? 0.92 : 0.55}
             stroke={stroke ?? "var(--flip-hex-edge)"}
-            strokeWidth={stroke ? 0.35 : 0.12}
+            strokeWidth={stroke ? 0.16 : 0.12}
             strokeLinejoin="round"
             className={cn(isLandCell && "land-cell")}
             onClick={
@@ -160,7 +160,7 @@ function PieceView({ piece }: { piece: Piece }) {
         return () => cancelAnimationFrame(raf);
     }, [pos.x, pos.y, c.x, c.y, reduce]);
 
-    /* —— 翻面：scaleX 挤压到临界点后换色再展开 —— */
+    /* —— 翻面：scaleY 硬币式原位翻转，200ms 中途换色 —— */
     const [displaySide, setDisplaySide] = useState(piece.side);
     const displaySideRef = useRef(piece.side);
     const [flipping, setFlipping] = useState(false);
@@ -195,7 +195,12 @@ function PieceView({ piece }: { piece: Piece }) {
                 filter: "drop-shadow(0 0.1 0.18 rgb(0 0 0 / 0.32))",
             }}
         >
-            <g className={cn(flipping && "piece-flip")}>
+            {/* 翻转必须以棋子自身中心为轴：SVG 默认 transform-box=view-box，
+                CSS `center` 会解析到整板中心导致翻转时位置跳动，故内联指定精确中心 */}
+            <g
+                className={cn(flipping && "piece-flip")}
+                style={{ transformOrigin: `${c.x}px ${c.y}px` }}
+            >
                 <circle
                     cx={c.x}
                     cy={c.y}

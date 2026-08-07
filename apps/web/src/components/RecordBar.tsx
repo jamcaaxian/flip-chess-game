@@ -1,6 +1,14 @@
 import { useState } from "react";
-import { Copy, Loader2, RotateCcw, Upload } from "lucide-react";
-import { Button } from "@flip/ui";
+import { Copy, List, Loader2, RotateCcw, Upload } from "lucide-react";
+import {
+    Button,
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle
+} from "@flip/ui";
+import { recordToEntry } from "@flip/rules";
 import { useI18n } from "../i18n";
 import { useGame } from "../store/game";
 import { track } from "../api/client";
@@ -10,6 +18,7 @@ export default function RecordBar({ onLoad }: { onLoad?: () => void }) {
     const record = useGame(s => s.record);
     const undo = useGame(s => s.undo);
     const [busy, setBusy] = useState(false);
+    const [showRecord, setShowRecord] = useState(false);
 
     const copy = async () => {
         try {
@@ -66,24 +75,77 @@ export default function RecordBar({ onLoad }: { onLoad?: () => void }) {
                 {t("undo")}
             </Button>
 
-            {/* 棋谱 */}
-            <div className="min-w-0 flex-1">
-                {record.length === 0 ?
-                    <div className="text-xs text-muted-foreground">—</div>
-                :   <div className="flex flex-wrap items-center gap-1">
-                        {record.slice(-12).map((r, i) => (
-                            <span
-                                key={`${r}-${i}`}
-                                className="inline-flex items-center gap-1 rounded-md border bg-muted/50 px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground"
-                                title={r}
-                            >
-                                <span className="opacity-50">{Math.max(1, record.length - 11 + i)}</span>
-                                <span className="font-semibold text-foreground/70">{r}</span>
-                            </span>
-                        ))}
+            {/* 棋谱：默认收起，点击弹出模态框展示（不占用棋盘空间） */}
+            <div className="flex-1" />
+            <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowRecord(true)}
+                disabled={record.length === 0}
+            >
+                <List className="size-4" />
+                {t("viewRecord")}
+                {record.length > 0 && (
+                    <span className="ml-1 rounded-full bg-muted px-1.5 py-0.5 text-[11px] leading-none text-muted-foreground">
+                        {record.length}
+                    </span>
+                )}
+            </Button>
+
+            <Dialog open={showRecord} onOpenChange={setShowRecord}>
+                <DialogContent className="sm:max-w-md">
+                    <DialogHeader>
+                        <DialogTitle>{t("viewRecord")}</DialogTitle>
+                        <DialogDescription>
+                            {t("moveCount")}: {record.length}
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="max-h-[60vh] overflow-y-auto rounded-lg border">
+                        {record.map((r, i) => {
+                            const entry = /^\d{8}$/.test(r) ? recordToEntry(r) : null;
+                            return (
+                                <div
+                                    key={`${r}-${i}`}
+                                    className="flex items-center gap-2 border-b px-3 py-1.5 font-mono text-sm last:border-0"
+                                >
+                                    <span className="w-7 shrink-0 text-right opacity-50">{i + 1}.</span>
+                                    {entry ? (
+                                        <>
+                                            <span
+                                                className={
+                                                    entry.team === "black"
+                                                        ? "shrink-0 font-semibold text-foreground"
+                                                        : "shrink-0 font-semibold text-muted-foreground"
+                                                }
+                                            >
+                                                {entry.team === "black" ? t("teamBlackShort") : t("teamWhiteShort")}
+                                            </span>
+                                            <span>
+                                                ({entry.from.x},{entry.from.y}) → ({entry.to.x},{entry.to.y})
+                                            </span>
+                                            {(entry.landed || entry.flip) && (
+                                                <span className="ml-auto shrink-0 text-[11px] text-muted-foreground">
+                                                    {entry.landed && (
+                                                        <span className="text-orange-500">{t("landed")}</span>
+                                                    )}
+                                                    {entry.flip && (
+                                                        <>
+                                                            {" "}
+                                                            {t("flipAt")}({entry.flip.x},{entry.flip.y})
+                                                        </>
+                                                    )}
+                                                </span>
+                                            )}
+                                        </>
+                                    ) : (
+                                        <span className="truncate opacity-70">{r}</span>
+                                    )}
+                                </div>
+                            );
+                        })}
                     </div>
-                }
-            </div>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }
