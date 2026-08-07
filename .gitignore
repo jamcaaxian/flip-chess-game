@@ -5,6 +5,7 @@ node_modules/
 dist/
 build/
 coverage/
+*.tsbuildinfo
 
 # Cloudflare
 .wrangler/
@@ -19,7 +20,13 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 
-# Editor
+# Editor / IDE
 .vscode/*
 !.vscode/settings.json
 !.vscode/extensions.json
+.idea/
+*.swp
+
+# Misc
+*.tmp
+.DS_Store

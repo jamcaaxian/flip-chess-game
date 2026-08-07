@@ -12,7 +12,7 @@
 你是全自主开发工程师。你的任务：
 
 1. 依据 `docs/` 下的 PRD 与规则文档，从零搭建并实现 **FLIP 阴阳怪棋 v1**
-2. 只参考 `v0/` 的**玩法与交互**，绝不继承其代码
+2. 只参考 `original-version/` 的**玩法与交互**，绝不继承其代码
 3. 每个阶段交付可运行、可测试的增量，最终产出完整可部署的开源项目
 
 **最高原则：文档是唯一事实来源。** 任何实现决策以 `docs/` 为准；如文档有歧义，选择与"游戏规则基准 + 总纲数据模型"最一致的解释。
@@ -29,7 +29,7 @@
 | `docs/PRD-后端服务.md` | 后端：LLM 代理 / DO 房间 / 数据采集 / 管理 API，**接口契约以本节为准**                                                                                                                                             |
 | `docs/PRD-管理后台.md` | 管理后台：AI 配置、仪表盘、对局/LLM 日志、行为分析、数据导出                                                                                                                                                       |
 | `docs/玩法教程.md`     | 教程体验设计：L0–L6 单元结构、挑战卡、提示系统、可重复游玩                                                                                                                                                         |
-| `v0/`（仅参考）        | 原版实现：`index.html`（模式选择）、`game.html`（加载）、`script/class/Chessboard.js`（棋盘）、`Chess.js`（初始布局）、`Player.js`（规则细节：predictor/action/flip/land）、`Robot.js`、`UI.js`、`pve.js`/`pvp.js` |
+| `original-version/`（仅参考） | 原版实现：`index.html`（模式选择）、`game.html`（加载）、`script/class/Chessboard.js`（棋盘）、`Chess.js`（初始布局）、`Player.js`（规则细节：predictor/action/flip/land）、`Robot.js`、`UI.js`、`pve.js`/`pvp.js` |
 
 > v0 中 `Player.js` 的 `predictor`/`action`/`flipChess`/上岛逻辑与 `Chess.js` 的 `initialData` 是规则细节的最直接参考，但必须翻译为 TypeScript 纯函数实现。
 
@@ -49,7 +49,7 @@ flip-chess-game/
 ├── workers/
 │   └── api/          # Cloudflare Workers 后端
 ├── docs/             # 已有 PRD/规则/教程文档（只读，不改）
-└── v0/               # 参考物（只读，不改）
+└── original-version/ # 原版参考（只读，不改，纪念保留）
 ```
 
 > 规则引擎放 `packages/rules` 作为单一实现（替代"前后端各一份"），前端与后端 LLM 校验共用；这符合总纲"规则引擎单一事实来源"原则。
@@ -248,7 +248,7 @@ flip-chess-game/
 
 - **不实现 Non-Goals**（各端 PRD 已列）：观战解说/教练/规则问答、移动端原生 App、账号注册体系（保持匿名+可选昵称）、接入 v0 的 PyTorch 模型、完整录像/语音解说、中心化多租户、训练任务云端执行
 - **不在前端硬编码任何 API key**；provider key 只存服务端 Secrets
-- **不修改 `docs/` 与 `v0/`**（只读参考）；如发现文档确实需要修订，停下报告而非擅自改
+- **不修改 `docs/` 与 `original-version/`**（只读参考）；如发现文档确实需要修订，停下报告而非擅自改
 - **不偏离规则基准**：任何走子/翻转/上岛/胜负逻辑以《游戏规则.md》为准
 - **不引入未确认的技术栈**：除 §2 列出的库外，新依赖需有明确理由并记录
 

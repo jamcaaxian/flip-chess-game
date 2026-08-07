@@ -1,0 +1,48 @@
+name: 🐛 Bug 报告
+description: 提交一个 bug
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: 感谢报告问题！请尽量提供完整信息，便于复现。
+  - type: input
+    id: environment
+    attributes:
+      label: 环境
+      description: 浏览器/Node 版本、本地还是线上部署
+      placeholder: "Chrome 130 / Node 24 / 本地 npm run dev"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 如何复现该问题
+      placeholder: |
+        1. 打开游戏首页
+        2. 点击「挑战 AI」…
+        3. …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望行为
+      placeholder: 应该发生什么
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际行为
+      placeholder: 实际发生了什么（可附截图/报错）
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 检查清单
+      options:
+        - label: 已搜索是否已有相同 issue
+        - label: 提供了可复现的最小步骤

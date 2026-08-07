@@ -14,7 +14,7 @@ v0 游戏端是原生 JS + Canvas 的单页脚本，逻辑与渲染耦合、无�
 
 ### Why now?
 
-重构已启动，v0 已归档至 `v0/` 作为玩法参考。若不重建，项目将始终停留在原型水平，无法具备开源价值。
+重构已启动，v0 已归档至 `original-version/` 作为玩法参考。若不重建，项目将始终停留在原型水平，无法具备开源价值。
 
 ### Who is affected?
 
@@ -173,12 +173,12 @@ v0 游戏端是原生 JS + Canvas 的单页脚本，逻辑与渲染耦合、无�
 
 ### Existing Patterns
 
-- v0 参考：`v0/script/class/Chessboard.js`、`Chess.js`、`Player.js`（走子/翻转/上岛/胜负逻辑）、`UI.js`（按钮）、`pve.js`/`pvp.js`（模式入口）——仅作玩法与交互参考，不继承代码
+- v0 参考：`original-version/script/class/Chessboard.js`、`Chess.js`、`Player.js`（走子/翻转/上岛/胜负逻辑）、`UI.js`（按钮）、`pve.js`/`pvp.js`（模式入口）——仅作玩法与交互参考，不继承代码
 
 ### Key Files
 
-- `v0/index.html`、`v0/game.html` — 模式选择与加载流程参考
-- `v0/script/class/Player.js` — 规则细节（predictor/action/flip/land 逻辑）参考
+- `original-version/index.html`、`original-version/game.html` — 模式选择与加载流程参考
+- `original-version/script/class/Player.js` — 规则细节（predictor/action/flip/land 逻辑）参考
 - `docs/PRD.md` — 共享数据模型与规范
 
 ### System Dependencies

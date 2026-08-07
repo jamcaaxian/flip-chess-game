@@ -2,6 +2,19 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 语义。
 
+## [Unreleased]
+
+### 新增
+
+- 开源化：重写 README（徽章 / 架构图 / Roadmap）、新增 CONTRIBUTING / CODE_OF_CONDUCT / SECURITY、GitHub Issue 与 PR 模板、.editorconfig
+- 原版 v0 归档目录更名 `v0/` → `original-version/`（纪念保留，含全部历史参考）
+
+### 修复
+
+- **反棋滑行语义**：改为必须滑到直线尽头（遇棋子或边界前的最后一格），尽头恰为中央格时上岛（名额 <6）；同步更新规则引擎、单测（39 用例）、教程谜题 L4/C3、LLM 提示词与规则文档
+- **共享包样式缺失**：`@flip/ui` 组件的 Tailwind 类（popover/阴影/data-*/动画）在 dev 与生产构建中均未编译——新增 `@source` 显式扫描共享包源码，并引入 `tailwindcss-animate` 插件
+- 全仓编译警告清零：开启 `noUnusedLocals`/`noUnusedParameters` 并修复未使用变量/参数；Tailwind v4 简写类规范化
+
 ## [1.0.0] - 2026-08-07
 
 首个可部署版本（v1 基础重建）。
