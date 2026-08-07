@@ -1,38 +1,21 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "flip-api",
-  "main": "src/index.ts",
-  "compatibility_date": "2025-01-01",
-  "compatibility_flags": ["nodejs_compat"],
-  "assets": {
-    "directory": "../../dist",
-    "binding": "ASSETS",
-    "not_found_handling": "none"
-  },
-  "durable_objects": {
-    "bindings": [
-      { "name": "FLIP_GAME_OBJECT", "class_name": "FlipGameObject" }
-    ]
-  },
-  "migrations": [
-    { "tag": "v1", "new_sqlite_classes": ["FlipGameObject"] }
-  ],
-  "d1_databases": [
-    {
-      "binding": "FLIP_DB",
-      "database_name": "flip",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
-      "migrations_dir": "migrations"
-    }
-  ],
-  "kv_namespaces": [
-    { "binding": "FLIP_KV", "id": "REPLACE_WITH_KV_NAMESPACE_ID" }
-  ],
-  "vars": {
-    "ADMIN_TOKEN": "change-me-admin-token",
-    "LLM_RATE_LIMIT_PER_MIN": "30"
-  },
-  "observability": {
-    "enabled": true
-  }
+    "$schema": "node_modules/wrangler/config-schema.json",
+    "name": "flip-api",
+    "main": "src/index.ts",
+    "compatibility_date": "2025-01-01",
+    "compatibility_flags": ["nodejs_compat"],
+    "assets": { "directory": "../../dist", "binding": "ASSETS", "not_found_handling": "none" },
+    "durable_objects": { "bindings": [{ "name": "FLIP_GAME_OBJECT", "class_name": "FlipGameObject" }] },
+    "migrations": [{ "tag": "v1", "new_sqlite_classes": ["FlipGameObject"] }],
+    "d1_databases": [
+        {
+            "binding": "FLIP_DB",
+            "database_name": "flip",
+            "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+            "migrations_dir": "migrations"
+        }
+    ],
+    "kv_namespaces": [{ "binding": "FLIP_KV", "id": "REPLACE_WITH_KV_NAMESPACE_ID" }],
+    "vars": { "ADMIN_TOKEN": "change-me-admin-token", "LLM_RATE_LIMIT_PER_MIN": "30" },
+    "observability": { "enabled": true }
 }

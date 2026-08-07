@@ -40,21 +40,29 @@ npm install
 
 ### 本地运行（无需 Cloudflare）
 
+一键启动全部（后端 + 游戏端 + 管理后台，自动构建规则包、迁移本地 D1）：
+
 ```bash
-# 终端 1：本地后端（wrangler dev，含本地 D1/KV/DO）
-npm run dev:api
-
-# 终端 2：游戏端（Vite，端口 5173，/api 代理到 8787）
-npm run dev:web
-
-# 终端 3（可选）：管理后台（Vite，端口 5174）
-npm run dev:admin
+npm run dev
 ```
 
-> `wrangler dev` 首次运行会自动应用 D1 迁移（`workers/api/migrations/0001_init.sql`）。
-> 如果未自动迁移，手动执行：`npm run db:migrate:local`。
+启动后：
 
-浏览器打开 `http://localhost:5173` 即可游戏；管理后台在 `http://localhost:5174`（默认口令见下文）。
+- 游戏端：`http://localhost:5173`（`/api` 已代理到 8787）
+- 管理后台：`http://localhost:5174/admin`
+- 后端 API：`http://localhost:8787`
+
+也可以分开单独启动：
+
+```bash
+npm run dev:api    # 仅本地后端（wrangler dev，含本地 D1/KV/DO，端口 8787）
+npm run dev:web    # 仅游戏端（Vite，端口 5173）
+npm run dev:admin  # 仅管理后台（Vite，端口 5174）
+```
+
+> `npm run dev` 会自动完成：构建 `packages/rules` → 确保 `dist/` 静态目录存在 → 应用本地 D1 迁移（`workers/api/migrations/0001_init.sql`，幂等无交互）。
+
+浏览器打开 `http://localhost:5173` 即可游戏；管理后台在 `http://localhost:5174/admin`（默认口令见下文）。
 
 ### 测试 / 构建
 

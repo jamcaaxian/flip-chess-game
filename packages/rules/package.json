@@ -1,27 +1,29 @@
 {
-  "name": "@flip/rules",
-  "version": "1.0.0",
-  "description": "FLIP 阴阳怪棋 规则引擎（纯函数，可单测）",
-  "license": "MIT",
-  "type": "module",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+    "name": "@flip/rules",
+    "version": "1.0.0",
+    "description": "FLIP 阴阳怪棋 规则引擎（纯函数，可单测）",
+    "license": "MIT",
+    "type": "module",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.js"
+        }
+    },
+    "files": [
+        "dist"
+    ],
+    "scripts": {
+        "build": "tsc -p tsconfig.build.json",
+        "typecheck": "tsc -p tsconfig.json --noEmit",
+        "test": "vitest run",
+        "test:coverage": "vitest run --coverage"
+    },
+    "devDependencies": {
+        "@vitest/coverage-v8": "^4.1.10",
+        "typescript": "^7.0.2",
+        "vitest": "^4.1.10"
     }
-  },
-  "files": ["dist"],
-  "scripts": {
-    "build": "tsc -p tsconfig.build.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run",
-    "test:coverage": "vitest run --coverage"
-  },
-  "devDependencies": {
-    "@vitest/coverage-v8": "^4.1.10",
-    "typescript": "^7.0.2",
-    "vitest": "^4.1.10"
-  }
 }

@@ -1,29 +1,29 @@
 {
-  "name": "@flip/admin",
-  "version": "1.0.0",
-  "private": true,
-  "type": "module",
-  "description": "FLIP 阴阳怪棋 管理后台（独立 SPA，部署于 /admin）",
-  "license": "MIT",
-  "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
-  },
-  "dependencies": {
-    "@flip/rules": "1.0.0",
-    "@flip/ui": "1.0.0",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8"
-  },
-  "devDependencies": {
-    "@tailwindcss/vite": "^4.3.3",
-    "@types/react": "^19.2.0",
-    "@types/react-dom": "^19.2.0",
-    "@vitejs/plugin-react": "^6.0.5",
-    "tailwindcss": "^4.3.3",
-    "typescript": "^7.0.2",
-    "vite": "^8.2.1"
-  }
+    "name": "@flip/admin",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "description": "FLIP 阴阳怪棋 管理后台（独立 SPA，部署于 /admin）",
+    "license": "MIT",
+    "scripts": {
+        "dev": "vite",
+        "build": "vite build",
+        "preview": "vite preview",
+        "typecheck": "tsc --noEmit"
+    },
+    "dependencies": {
+        "@flip/rules": "1.0.0",
+        "@flip/ui": "1.0.0",
+        "react": "^19.2.8",
+        "react-dom": "^19.2.8"
+    },
+    "devDependencies": {
+        "@tailwindcss/vite": "^4.3.3",
+        "@types/react": "^19.2.0",
+        "@types/react-dom": "^19.2.0",
+        "@vitejs/plugin-react": "^6.0.5",
+        "tailwindcss": "^4.3.3",
+        "typescript": "^7.0.2",
+        "vite": "^8.2.1"
+    }
 }
