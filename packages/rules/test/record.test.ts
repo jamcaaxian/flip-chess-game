@@ -8,7 +8,22 @@ import {
     recordToEntry,
     replayRecords
 } from "../src/index";
-import type { Move, Team } from "../src/index";
+import type { GameState, Move, Piece, Side, Team } from "../src/index";
+
+/** 构造自定义局面（测试辅助） */
+function makeState(
+    seed: Array<{ team: Team; id: string; x: number; y: number; side: Side }>,
+    opts?: { turn?: Team; landCount?: number }
+): GameState {
+    const pieces: Piece[] = seed.map(s => ({
+        id: s.id,
+        team: s.team,
+        side: s.side,
+        pos: { x: s.x, y: s.y },
+        landed: false
+    }));
+    return { pieces, landCount: opts?.landCount ?? 0, turn: opts?.turn ?? "black" };
+}
 
 describe("8 位棋谱编解码（总纲 §6.2）", () => {
     it("滑行 → 编码正确", () => {
@@ -33,7 +48,14 @@ describe("8 位棋谱编解码（总纲 §6.2）", () => {
     });
 
     it("上岛 → 编码正确（落点=偏好空岛位，翻转位=岛位）", () => {
-        const state = createInitialState();
+        // 黑 g (7,7) 反，左上滑行尽头为中央（(3,3) 白子挡路）→ 可上岛
+        const state = makeState(
+            [
+                { team: "black", id: "g", x: 7, y: 7, side: 0 },
+                { team: "white", id: "blk", x: 3, y: 3, side: 1 }
+            ],
+            { turn: "black" }
+        );
         const move = getValidMoves(state, "black").find(m => m.type === "land" && m.from.x === 7 && m.from.y === 7)!;
         // 实盘上岛落黑方侧第一空岛 (1,6)
         expect(moveToRecord(state, move, "black")).toBe("17716116");
@@ -52,11 +74,11 @@ describe("8 位棋谱编解码（总纲 §6.2）", () => {
 });
 
 describe("棋谱回放（与《游戏规则.md》§10 示例对局一致）", () => {
-    it("示例三步回放：滑行 → 跳跃翻转 → 上岛", () => {
-        // 1. 黑 a (1,4)反 → (1,2)
-        // 2. 白 a (1,1)正 → (1,3)，翻转中格 (1,2) 黑 a
-        // 3. 黑 g (7,7)反 → 上岛 (1,6)
-        const records = ["11412000", "01113012", "17716116"];
+    it("示例三步回放：滑行至尽头 → 跳跃 → 上岛", () => {
+        // 1. 黑 a (1,4)反 → (1,2)（上滑至尽头，(1,1) 白 a 挡路）
+        // 2. 白 a (1,1)正 → (3,3)（右下跳 2 格，中格 (2,2) 空，无翻转）
+        // 3. 黑 g (7,7)反 → 上岛 (1,6)（左上滑行，尽头为中央，(3,3) 白 a 挡路）
+        const records = ["11412000", "01133000", "17716116"];
         const states = replayRecords(records);
 
         expect(states).toHaveLength(4);
@@ -68,9 +90,9 @@ describe("棋谱回放（与《游戏规则.md》§10 示例对局一致）", ()
         expect(s1.pieces.find(p => p.team === "black" && p.id === "a")!.pos).toEqual({ x: 1, y: 2 });
         expect(s1.turn).toBe("white");
 
-        // 步 2 后：白 a 在 (1,3)，黑 a 被翻正，轮到黑
-        expect(s2.pieces.find(p => p.team === "white" && p.id === "a")!.pos).toEqual({ x: 1, y: 3 });
-        expect(s2.pieces.find(p => p.team === "black" && p.id === "a")!.side).toBe(1);
+        // 步 2 后：白 a 在 (3,3)，无翻转，轮到黑
+        expect(s2.pieces.find(p => p.team === "white" && p.id === "a")!.pos).toEqual({ x: 3, y: 3 });
+        expect(s2.pieces.find(p => p.team === "black" && p.id === "a")!.side).toBe(0);
         expect(s2.turn).toBe("black");
 
         // 步 3 后：黑 g 上岛 (1,6)、翻正，名额 1

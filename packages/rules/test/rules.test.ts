@@ -59,30 +59,31 @@ describe("初始布阵（《游戏规则.md》§4）", () => {
 });
 
 describe("合法走法（《游戏规则.md》§6）", () => {
-    it("初始黑方总合法走法 = 35（含 2 个上岛）", () => {
+    it("初始黑方总合法走法 = 13（反棋每方向仅滑至尽头）", () => {
         const moves = getValidMoves(createInitialState(), "black");
-        expect(moves.length).toBe(35);
-        expect(moves.filter(m => m.type === "land").length).toBe(2);
+        expect(moves.length).toBe(13);
+        expect(moves.filter(m => m.type === "land").length).toBe(0);
         expect(moves.filter(m => m.type === "jump").length).toBe(5);
     });
 
-    it("黑 a（反棋）可上滑并在途中任意格停靠", () => {
+    it("黑 a（反棋）仅能滑至各方向尽头", () => {
         const state = createInitialState();
         const a = at(state, 1, 4)!;
         const moves = getValidMoves(state, "black").filter(m => m.from.x === 1 && m.from.y === 4);
         const targets = moves.map(m => `${m.to.x},${m.to.y}`).sort();
-        // 上：(1,3)(1,2)，因 (1,1) 白子挡路；右上：(2,4)(3,4)(4,4 上岛)(5,4)(6,4)，(7,4) 白子挡路
-        expect(targets).toEqual(["1,2", "1,3", "2,4", "3,4", "4,4", "5,4", "6,4"]);
-        expect(moves.some(m => m.type === "land" && m.to.x === 4 && m.to.y === 4)).toBe(true);
+        // 上：尽头 (1,2)（(1,1) 白子挡路）；右上：尽头 (6,4)（(7,4) 白子挡路，途中滑过中央）
+        expect(targets).toEqual(["1,2", "6,4"]);
+        expect(moves.some(m => m.type === "land")).toBe(false);
         expect(a.side).toBe(0); // 反棋
     });
 
-    it("黑 g（反棋）可沿左上滑行并上岛（与示例对局一致）", () => {
+    it("黑 g（反棋）滑至尽头；中央非终点时不可上岛", () => {
         const state = createInitialState();
         const moves = getValidMoves(state, "black").filter(m => m.from.x === 7 && m.from.y === 7);
         const targets = moves.map(m => `${m.to.x},${m.to.y}`).sort();
-        expect(targets).toEqual(["2,2", "3,3", "4,4", "5,5", "6,6", "7,5", "7,6"]);
-        expect(moves.some(m => m.type === "land" && m.to.x === 4 && m.to.y === 4)).toBe(true);
+        // 上：尽头 (7,5)（(7,4) 白子挡路）；左上：尽头 (2,2)（(1,1) 白子挡路，途中滑过中央）
+        expect(targets).toEqual(["2,2", "7,5"]);
+        expect(moves.some(m => m.type === "land")).toBe(false);
     });
 
     it("正棋跳跃 2 格、不能跳入中央、跨越即翻转", () => {
@@ -107,29 +108,45 @@ describe("合法走法（《游戏规则.md》§6）", () => {
         expect(jumps.some(m => m.to.x === 4 && m.to.y === 4)).toBe(false);
     });
 
-    it("反棋可滑过中央格（名额未满时中央为合法停靠点）", () => {
+    it("反棋滑过中央格并停在更远的尽头", () => {
         const state = createInitialState();
-        // 黑 a (1,4) 反 右上滑行经过中央 (4,4) 可继续到 (5,4)(6,4)
-        const moves = getValidMoves(state, "black").filter(
-            m => m.from.x === 1 && m.from.y === 4 && m.to.x === 5 && m.to.y === 4
-        );
-        expect(moves.length).toBe(1);
+        // 黑 a (1,4) 反 右上滑行：途中经过中央 (4,4)，尽头 (6,4)（(7,4) 白子挡路）
+        const moves = getValidMoves(state, "black").filter(m => m.from.x === 1 && m.from.y === 4);
+        expect(moves.some(m => m.to.x === 6 && m.to.y === 4)).toBe(true);
+        // 中央不是尽头时不可停在中央，也不可停在途中
+        expect(moves.some(m => m.to.x === 4 && m.to.y === 4)).toBe(false);
+        expect(moves.some(m => m.to.x === 5 && m.to.y === 4)).toBe(false);
     });
 
-    it("名额用尽后反棋不可停中央，但仍可滑过", () => {
+    it("中央为尽头且名额未满时反棋可上岛", () => {
         const state = makeState(
             [
                 { team: "black", id: "a", x: 1, y: 4, side: 0 },
-                { team: "white", id: "g", x: 7, y: 4, side: 1 },
-                { team: "white", id: "c", x: 3, y: 1, side: 1 },
+                { team: "white", id: "blk", x: 5, y: 4, side: 1 },
+                { team: "white", id: "a", x: 1, y: 1, side: 1 }
+            ],
+            { turn: "black", landCount: 0 }
+        );
+        // 黑 a 右上滑行：(2,4)(3,4)(4,4 中央)(5,4 挡路) → 尽头为中央 → 上岛
+        const moves = getValidMoves(state, "black");
+        expect(moves.some(m => m.type === "land" && m.to.x === 4 && m.to.y === 4)).toBe(true);
+    });
+
+    it("名额用尽后反棋不可停在中央（该方向作废），其它方向仍可滑至尽头", () => {
+        const state = makeState(
+            [
+                { team: "black", id: "a", x: 1, y: 4, side: 0 },
+                { team: "white", id: "blk", x: 5, y: 4, side: 1 },
                 { team: "white", id: "a", x: 1, y: 1, side: 1 }
             ],
             { turn: "black", landCount: MAX_LANDS }
         );
         const moves = getValidMoves(state, "black");
         expect(moves.some(m => m.type === "land")).toBe(false);
-        // 仍可滑过中央到 (5,4)
-        expect(moves.some(m => m.to.x === 5 && m.to.y === 4)).toBe(true);
+        // 右上尽头为中央，名额满 → 该方向不可走
+        expect(moves.some(m => m.to.x === 4 && m.to.y === 4)).toBe(false);
+        // 上方向尽头 (1,2) 仍可走
+        expect(moves.some(m => m.to.x === 1 && m.to.y === 2)).toBe(true);
     });
 });
 
@@ -164,7 +181,14 @@ describe("走子执行（applyMove）", () => {
     });
 
     it("上岛：翻正、落空岛位（黑方优先黑方侧）、名额 +1", () => {
-        const state = createInitialState();
+        // 黑 g (7,7) 反，左上滑行尽头为中央（(3,3) 白子挡路）→ 上岛
+        const state = makeState(
+            [
+                { team: "black", id: "g", x: 7, y: 7, side: 0 },
+                { team: "white", id: "blk", x: 3, y: 3, side: 1 }
+            ],
+            { turn: "black" }
+        );
         const move = getValidMoves(state, "black").find(m => m.type === "land" && m.from.x === 7 && m.from.y === 7)!;
         const next = applyMove(state, move);
         expect(next.landCount).toBe(1);
@@ -182,7 +206,8 @@ describe("走子执行（applyMove）", () => {
                 { team: "black", id: "p1", x: 4, y: 6, side: 1 },
                 { team: "black", id: "p2", x: 4, y: 5, side: 1 },
                 { team: "white", id: "wg", x: 7, y: 4, side: 1 },
-                { team: "white", id: "wa", x: 1, y: 1, side: 1 }
+                { team: "white", id: "wa", x: 1, y: 1, side: 1 },
+                { team: "white", id: "blk", x: 3, y: 3, side: 1 }
             ],
             { turn: "black", landCount: 2 }
         );
@@ -310,7 +335,13 @@ describe("随机安全走法（LLM 降级用）", () => {
 
 describe("中央格不落子", () => {
     it("任何时刻中央格无棋子", () => {
-        const state = createInitialState();
+        const state = makeState(
+            [
+                { team: "black", id: "g", x: 7, y: 7, side: 0 },
+                { team: "white", id: "blk", x: 3, y: 3, side: 1 }
+            ],
+            { turn: "black" }
+        );
         const move = getValidMoves(state, "black").find(m => m.type === "land")!;
         const next = applyMove(state, move);
         expect(at(next, CENTER.x, CENTER.y)).toBeUndefined();

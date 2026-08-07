@@ -1,5 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { applyMove, boardToText, createInitialState, getValidMoves, serializeBoard } from "../src/index";
+import type { GameState, Piece, Side, Team } from "../src/index";
+
+/** 构造自定义局面（测试辅助） */
+function makeState(
+    seed: Array<{ team: Team; id: string; x: number; y: number; side: Side }>,
+    opts?: { turn?: Team; landCount?: number }
+): GameState {
+    const pieces: Piece[] = seed.map(s => ({
+        id: s.id,
+        team: s.team,
+        side: s.side,
+        pos: { x: s.x, y: s.y },
+        landed: false
+    }));
+    return { pieces, landCount: opts?.landCount ?? 0, turn: opts?.turn ?? "black" };
+}
 
 describe("棋盘序列化（serializeBoard）", () => {
     it("初始局面：棋子编码正确、棋盘外为 -1、中央为空", () => {
@@ -35,7 +51,15 @@ describe("棋盘序列化（serializeBoard）", () => {
     });
 
     it("已上岛棋子不出现于矩阵", () => {
-        const state = createInitialState();
+        // 黑 g (7,7) 反，左上滑行尽头为中央（(3,3) 白子挡路）→ 可上岛
+        const state = makeState(
+            [
+                { team: "black", id: "g", x: 7, y: 7, side: 0 },
+                { team: "black", id: "a", x: 1, y: 4, side: 0 },
+                { team: "white", id: "blk", x: 3, y: 3, side: 1 }
+            ],
+            { turn: "black" }
+        );
         const move = getValidMoves(state, "black").find(m => m.type === "land" && m.from.x === 7 && m.from.y === 7)!;
         const next = applyMove(state, move);
         const board = serializeBoard(next);

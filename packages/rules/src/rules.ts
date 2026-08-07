@@ -21,8 +21,8 @@ function nextTurn(turn: Team): Team {
 
 /**
  * 计算某队当前的全部合法走法（《游戏规则.md》§6）：
- * - 反棋：沿 6 方向直线滑行任意格数，途中空格均可停；遇棋子或边界前必须停；
- *   途中可滑过中央格；停在中央格即上岛（名额 < 6 时）。
+ * - 反棋：沿 6 方向直线滑行，**必须滑到尽头**（途中最后一个空格，其后一格是棋子或棋盘边界）；
+ *   不能停在途中任意位置；尽头恰为中央格时上岛（名额 < 6 时），否则滑过中央格到真正尽头。
  * - 正棋：沿 6 方向恰好跳 2 格，目标格须为空且非中央格；中间格有子则翻转。
  */
 export function getValidMoves(state: GameState, team: Team): Move[] {
@@ -33,21 +33,25 @@ export function getValidMoves(state: GameState, team: Team): Move[] {
 
         for (const dir of DIRECTIONS) {
             if (piece.side === 0) {
-                // —— 反棋滑行 ——
+                // —— 反棋滑行：滑到尽头（最后一格空格，其后是棋子或边界）——
+                let end: Pos | null = null;
                 let step = 1;
                 for (;;) {
                     const next = inDirection(from, dir, step);
                     if (!isInBoard(next)) break; // 出界
                     if (pieceAt(state.pieces, next)) break; // 被棋子挡住
-                    if (samePos(next, CENTER)) {
-                        // 中央格：仅名额未满时可停（上岛），否则继续滑过
+                    end = next; // 记录最后一个空格
+                    step += 1;
+                }
+                if (end) {
+                    if (samePos(end, CENTER)) {
+                        // 尽头恰为中央格 → 上岛（仅名额未满时可停）
                         if (state.landCount < MAX_LANDS) {
-                            moves.push({ type: "land", from, to: next, flip: null });
+                            moves.push({ type: "land", from, to: end, flip: null });
                         }
                     } else {
-                        moves.push({ type: "slide", from, to: next, flip: null });
+                        moves.push({ type: "slide", from, to: end, flip: null });
                     }
-                    step += 1;
                 }
             } else {
                 // —— 正棋跳跃 ——

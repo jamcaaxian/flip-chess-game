@@ -4,6 +4,7 @@
 import {
     checkWinner,
     createInitialState,
+    getValidMoves,
     randomSafeMove,
     type GameState,
     type Move,
@@ -39,6 +40,18 @@ export interface Puzzle {
 
 const at = (s: GameState, x: number, y: number) =>
     s.pieces.find(p => !p.landed && p.pos && p.pos.x === x && p.pos.y === y);
+
+/** 无害白方回应：白 a (1,1) 正 → (1,3)，不干扰挡位；异常时随机降级 */
+function harmlessWhiteMove(s: GameState): Move | null {
+    const wa = s.pieces.find(p => p.team === "white" && p.id === "a");
+    if (wa && !wa.landed && wa.pos && wa.pos.x === 1 && wa.pos.y === 1 && wa.side === 1) {
+        const m = getValidMoves(s, "white").find(
+            x => x.type === "jump" && x.from.x === 1 && x.from.y === 1 && x.to.x === 1 && x.to.y === 3
+        );
+        if (m) return m;
+    }
+    return randomSafeMove(s, s.turn);
+}
 
 /* ---------------- L1 滑行 ---------------- */
 const L1: Puzzle = {
@@ -103,12 +116,11 @@ const L4: Puzzle = {
     id: "L4",
     titleKey: "tL4Title",
     objectiveKey: "tL4Obj",
+    // 黑 g 左上滑行：途中经过中央，尽头被 (3,3) 白子挡住 → 尽头即中央 → 上岛
     setup: makeState(
         [
             { team: "black", id: "g", x: 7, y: 7, side: 0 },
-            { team: "white", id: "a", x: 1, y: 1, side: 1 },
-            { team: "white", id: "g", x: 7, y: 4, side: 1 },
-            { team: "white", id: "b", x: 2, y: 1, side: 0 }
+            { team: "white", id: "blk", x: 3, y: 3, side: 1 }
         ],
         "black"
     ),
@@ -181,18 +193,23 @@ const C3: Puzzle = {
     id: "C3",
     titleKey: "tC3Title",
     objectiveKey: "tC3Obj",
+    // 双上岛：黑 a 右上尽头为中央（(5,4) 挡路）、黑 g 左上尽头为中央（(3,3) 挡路）
     setup: makeState(
         [
             { team: "black", id: "a", x: 1, y: 4, side: 0 },
             { team: "black", id: "g", x: 7, y: 7, side: 0 },
             { team: "white", id: "a", x: 1, y: 1, side: 1 },
-            { team: "white", id: "g", x: 7, y: 4, side: 1 }
+            { team: "white", id: "g", x: 7, y: 4, side: 1 },
+            { team: "white", id: "b1", x: 5, y: 4, side: 1 },
+            { team: "white", id: "b2", x: 3, y: 3, side: 1 }
         ],
         "black"
     ),
     team: "black",
     goal: s => s.landCount >= 2,
-    maxMoves: 4
+    maxMoves: 4,
+    // 白方自动回应：白 a 跳到 (1,3)（无害），避免随机走子破坏挡位
+    opponent: harmlessWhiteMove
 };
 
 const C4: Puzzle = {
