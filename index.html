@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>flip</title>
+<style>
+  button { position: absolute; width: 44px; height: 44px; padding: 0; font-size: 28px; color: #000; background: #eee }
+  #c44 { background: #bdf }
+  .lit { background: #fc3 !important }
+</style>
+<body>
+<script>
+  // Columns left to right, cells top to bottom. ● black front, ◉ black back, ○ white front, ◎ white back
+  const columns = ['○··◉', '◎···●', '○····◉', '◎·····●', '○····◉', '◎···●', '○··◉']
+  const flip = { '●': '◉', '◉': '●', '○': '◎', '◎': '○', '·': '·' }
+
+  // A cell is column * 10 + row, so the center is 44 and each direction is one number to add
+  const directions = [-1, 10, 11, 1, -10, -11]
+  const board = {}
+  columns.forEach((column, i) => [...column].forEach((piece, j) =>
+    board[(i + 1) * 10 + Math.max(1, i - 2) + j] = piece))
+
+  let turn = '●◉', from = 0, landed = 0, winner = ''
+
+  const isFront = cell => '●○'.includes(board[cell])
+
+  const targets = cell => directions.map(d => {
+    if (isFront(cell)) return cell + d * 2     // front: jump two cells
+    let end = cell
+    while (board[end + d] == '·') end += d     // back: slide until blocked
+    return end
+  }).filter(end => board[end] == '·' && (end != 44 || !isFront(cell) && landed < 6))
+
+  function move(to) {
+    const middle = (from + to) / 2
+    if (isFront(from)) board[middle] = flip[board[middle]]
+    if (to == 44) landed++                     // the piece leaves the board
+    else board[to] = board[from]
+    board[from] = '·'
+    from = 0
+
+    const gone = piece => !Object.values(board).includes(piece)
+    if (gone('◉') || gone('○')) winner = 'Black'
+    if (gone('◎') || gone('●')) winner = 'White'
+    turn = winner ? '' : turn == '●◉' ? '○◎' : '●◉'
+  }
+
+  function tap(cell) {
+    if (turn.includes(board[cell])) from = cell
+    else if (from && targets(from).includes(cell)) move(cell)
+    draw()
+  }
+
+  function draw() {
+    const lit = from ? [from, ...targets(from)] : []
+    document.body.innerHTML = (winner ? winner + ' wins' : turn + ' to move') + `, landed ${landed}/6` +
+      Object.keys(board).map(cell => {
+        const x = Math.floor(cell / 10), y = cell % 10
+        return `<button id="c${cell}" class="${lit.includes(+cell) ? 'lit' : ''}" onclick="tap(${cell})"
+          style="left: ${x * 44 - 36}px; top: ${(y - x / 2 + 2) * 44}px">${board[cell]}</button>`
+      }).join('')
+  }
+
+  draw()
+</script>
